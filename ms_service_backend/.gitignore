@@ -1,0 +1,72 @@
+# ==========================================
+# Byte-compiled / cache files
+# ==========================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# ==========================================
+# Environment variables, credentials & secrets
+# ==========================================
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.cert
+*.crt
+*service-account*.json
+firebase-service-account*.json
+
+# ==========================================
+# Database & Media files
+# ==========================================
+*.sqlite3
+*.sqlite3-journal
+db.sqlite3
+/media/
+/staticfiles/
+/Files/
+mediafiles/
+
+# ==========================================
+# Virtual environments
+# ==========================================
+venv/
+.venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+bin/
+lib/
+include/
+
+# ==========================================
+# Logs, temporary files, testing & coverage
+# ==========================================
+*.log
+*.pot
+*.pid
+.cache/
+.pytest_cache/
+htmlcov/
+.coverage
+.coverage.*
+.tox/
+.nox/
+
+# ==========================================
+# IDE & OS files
+# ==========================================
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/

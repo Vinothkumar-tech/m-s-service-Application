@@ -1,0 +1,80 @@
+# ==========================================
+# Root .gitignore for MS Service Monorepo
+# ==========================================
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+*.swp
+*.swo
+*~
+.idea/
+.vscode/
+
+# Legacy / Duplicate backups
+ms_software_admin/
+
+# Python / Django files
+__pycache__/
+*.py[cod]
+*$py.class
+*.sqlite3
+*.sqlite3-journal
+**/db.sqlite3
+**/ms_service_backend/media/
+**/ms_service_backend/Files/
+**/ms_service_backend/staticfiles/
+venv/
+.venv/
+env/
+
+# Flutter / Dart build artifacts & tools
+.dart_tool/
+**/build/
+**/.dart_tool/
+**/.flutter-plugins
+**/.flutter-plugins-dependencies
+**/.packages
+**/.pub-cache/
+**/.pub/
+**/doc/api/
+**/coverage/
+
+# Platform-specific Ephemeral directories
+**/windows/flutter/ephemeral/
+**/linux/flutter/ephemeral/
+**/macos/Flutter/ephemeral/
+**/ios/Flutter/ephemeral/
+**/ios/Pods/
+**/ios/.symlinks/
+**/macos/Pods/
+**/web/build/
+
+# Android Studio & Gradle
+**/.gradle/
+**/android/app/debug/
+**/android/app/profile/
+**/android/app/release/
+**/android/captures/
+**/android/local.properties
+**/local.properties
+
+# Secrets, Keystores & Private Credentials (CRITICAL)
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+*.keystore
+*.jks
+**/key.properties
+*.p8
+*.p12
+*service-account*.json
+**/firebase-service-account*.json
+
+# Logs
+*.log

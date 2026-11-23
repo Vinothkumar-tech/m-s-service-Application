@@ -1,0 +1,122 @@
+# pyrefly: ignore [missing-import]
+from rest_framework.test import APITestCase
+# pyrefly: ignore [missing-import]
+from rest_framework import status
+# pyrefly: ignore[missing-import]
+from django.contrib.auth.hashers import make_password
+from core.models import Role, UserLogin, AdminBasicInfo, TechnicianBasicInfo
+
+
+class MSBackendApiTests(APITestCase):
+    @classmethod
+    def setUpTestData(cls):
+        admin_role = Role.objects.create(role_name='Admin', description='System Admin')
+        tech_role = Role.objects.create(role_name='Technician', description='Technician Role')
+
+        admin_user = UserLogin.objects.create(
+            username='admin01',
+            password_hash=make_password('admin123'),
+            role=admin_role,
+            is_active=True
+        )
+        AdminBasicInfo.objects.create(
+            user=admin_user,
+            admin_name='M. S. Vijayaraghavan',
+            email='admin@msservice.in',
+            mobile_number='9845012345'
+        )
+
+        tech_user = UserLogin.objects.create(
+            username='tech01',
+            password_hash=make_password('password123'),
+            role=tech_role,
+            is_active=True
+        )
+        TechnicianBasicInfo.objects.create(
+            technician_id=101,
+            user=tech_user,
+            technician_name='Suresh Kumar',
+            email='suresh@msservice.in',
+            mobile_number='9876543210'
+        )
+
+    def test_health_check(self):
+        res = self.client.get('/api/health/')
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+        self.assertEqual(res.data.get('status'), 'online')
+
+    def test_admin_login(self):
+        res = self.client.post('/api/auth/login/', {
+            'mobileOrEmail': 'admin@msservice.in',
+            'password': 'admin123'
+        }, format='json')
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+        self.assertIn('token', res.data)
+
+    def test_dashboard_stats(self):
+        res = self.client.get('/api/dashboard/stats/')
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+        self.assertIn('totalCustomers', res.data)
+
+    def test_customers_endpoint(self):
+        res = self.client.get('/api/customers/')
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+
+    def test_technicians_endpoint(self):
+        res = self.client.get('/api/technicians/')
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+
+    def test_complaints_endpoint(self):
+        res = self.client.get('/api/complaints/')
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+
+    def test_services_endpoint(self):
+        res = self.client.get('/api/services/')
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+
+    def test_bills_endpoint(self):
+        res = self.client.get('/api/bills/')
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+
+    def test_salary_endpoint(self):
+        res = self.client.get('/api/salary/')
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+
+    def test_notifications_endpoint(self):
+        res = self.client.get('/api/notifications/')
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+
+    def test_attendance_summary(self):
+        res = self.client.get('/api/attendance/summary/')
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+
+    def test_technician_login(self):
+        res = self.client.post('/api/technician/auth/login/', {
+            'technicianIdOrPhone': 'TECH-101',
+            'password': 'password123'
+        }, format='json')
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+        self.assertIn('token', res.data)
+        self.assertIn('technician', res.data)
+
+    def test_technician_dashboard(self):
+        res = self.client.get('/api/technician/dashboard/stats/')
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+        self.assertIn('assignedCount', res.data)
+
+    def test_technician_jobs(self):
+        res = self.client.get('/api/technician/jobs/')
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+
+    def test_technician_spareparts(self):
+        res = self.client.get('/api/technician/spareparts/')
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+
+    def test_technician_attendance(self):
+        res = self.client.get('/api/technician/attendance/')
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+
+    def test_technician_salary(self):
+        res = self.client.get('/api/technician/salary/')
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+

@@ -1,0 +1,19 @@
+# Workspace-level Pyrefly configuration for MS Service Backend
+python-interpreter-path = "C:/Users/vijyo/AppData/Local/Programs/Python/Python314/python.exe"
+search-path = ["ms_service_backend"]
+site-package-path = [
+  "C:/Users/vijyo/AppData/Local/Programs/Python/Python314/Lib/site-packages",
+]
+project-excludes = [
+  "**/__pycache__/**",
+  "**/migrations/**",
+  "ms_service_admin/**",
+  "ms_service_customer/**",
+  "ms_service_technician/**",
+  "ms_software_admin/**",
+]
+
+[errors]
+missing-import = false
+missing-attribute = false
+unused-ignore = false
