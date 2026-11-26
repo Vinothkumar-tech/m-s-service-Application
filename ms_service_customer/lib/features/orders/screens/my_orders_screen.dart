@@ -196,45 +196,101 @@ class _MyOrdersScreenState extends ConsumerState<MyOrdersScreen>
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               if (order.technicianName != null) ...[
-                Row(
-                  children: [
-                    CircleAvatar(
-                      radius: 14,
-                      backgroundColor: AppColors.primaryContainer,
-                      child: Text(
-                        order.technicianName!.substring(0, 1),
-                        style: const TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.primary,
+                Expanded(
+                  child: Row(
+                    children: [
+                      CircleAvatar(
+                        radius: 14,
+                        backgroundColor: AppColors.primaryContainer,
+                        child: Text(
+                          order.technicianName!.substring(0, 1),
+                          style: const TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.primary,
+                          ),
                         ),
                       ),
-                    ),
-                    const SizedBox(width: 8),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(order.technicianName!, style: AppTextStyles.label),
-                        Text(
-                          '${order.technicianRating ?? 4.8} ★ Specialist',
-                          style: AppTextStyles.caption.copyWith(fontSize: 10),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              order.technicianName!,
+                              style: AppTextStyles.label,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            Text(
+                              '${order.technicianRating ?? 4.8} ★ Specialist',
+                              style: AppTextStyles.caption.copyWith(fontSize: 10),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
-                  ],
+                      ),
+                    ],
+                  ),
                 ),
               ] else ...[
-                Text(
-                  'Assigning technician...',
-                  style: AppTextStyles.caption.copyWith(color: AppColors.warning, fontWeight: FontWeight.w600),
+                Expanded(
+                  child: Text(
+                    'Assigning technician...',
+                    style: AppTextStyles.caption.copyWith(color: AppColors.warning, fontWeight: FontWeight.w600),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
               ],
-              Text(
-                CurrencyFormatter.format(order.grandTotal),
-                style: AppTextStyles.h4.copyWith(color: AppColors.primary),
+              const SizedBox(width: 8),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  CurrencyFormatter.format(order.grandTotal),
+                  style: AppTextStyles.h4.copyWith(color: AppColors.primary),
+                ),
               ),
             ],
           ),
+          if ((order.billId != null && order.billId!.isNotEmpty || order.status.toLowerCase().contains('completed')) && !order.isPaid) ...[
+            const SizedBox(height: AppDimensions.sm),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              decoration: BoxDecoration(
+                color: const Color(0xFFF0FDF4),
+                borderRadius: BorderRadius.circular(AppDimensions.radiusSm),
+                border: Border.all(color: const Color(0xFFBBF7D0)),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Row(
+                    children: [
+                      const Icon(Icons.flash_on_rounded, color: AppColors.success, size: 16),
+                      const SizedBox(width: 4),
+                      Text(
+                        'Bill Ready: ${CurrencyFormatter.format(order.grandTotal)}',
+                        style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: Color(0xFF15803D)),
+                      ),
+                    ],
+                  ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: AppColors.success,
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                    child: const Text(
+                      'Pay Now ➔',
+                      style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.white),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ],
       ),
     );

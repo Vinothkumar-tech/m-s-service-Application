@@ -54,7 +54,12 @@ class ApiEndpoints {
   static const String customerServices = '/customer/services/';
   static const String customerBookings = '/customer/bookings/';
   static const String complaints = '/complaints/';
+  static String customerOrderPay(String orderId) => '$customerServices$orderId/pay/';
+  static String customerBillPay(String billId) => '$customerBills$billId/pay/';
   static String billPdf(String billId) => '/bills/$billId/pdf/';
+
+  // In-app Notifications
+  static const String notifications = '/notifications/';
 
   // FCM Push Notifications
   static const String fcmRegister = '/fcm/register/';

@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/routes/route_names.dart';
 import '../../../app/theme/app_colors.dart';
@@ -16,6 +17,7 @@ import '../controllers/order_controller.dart';
 import '../models/order_model.dart';
 import '../../billing/controllers/billing_controller.dart';
 import '../../billing/models/bill_model.dart';
+import '../../billing/widgets/payment_selection_modal.dart';
 
 class OrderTrackingScreen extends ConsumerStatefulWidget {
   final OrderModel order;
@@ -29,6 +31,7 @@ class OrderTrackingScreen extends ConsumerStatefulWidget {
 class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
   late OrderModel _currentOrder;
   bool _isResendingOtp = false;
+  Timer? _liveSyncTimer;
 
   @override
   void initState() {
@@ -37,10 +40,29 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
     // Sync latest status & auto-generated bills safely AFTER first frame renders
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
-      await ref.read(orderControllerProvider.notifier).loadOrders();
-      if (!mounted) return;
-      await ref.read(billingControllerProvider.notifier).loadBills();
+      await _syncData();
     });
+    // Active polling timer: refreshes every 3 seconds so technician acceptance, arrival, and OTP show instantly
+    _liveSyncTimer = Timer.periodic(const Duration(seconds: 3), (_) async {
+      if (!mounted) return;
+      final st = _currentOrder.status.toLowerCase();
+      if (!st.contains('paid') && !st.contains('closed')) {
+        await _syncData();
+      }
+    });
+  }
+
+  Future<void> _syncData() async {
+    try {
+      await ref.read(orderControllerProvider.notifier).loadOrders();
+      await ref.read(billingControllerProvider.notifier).loadBills();
+    } catch (_) {}
+  }
+
+  @override
+  void dispose() {
+    _liveSyncTimer?.cancel();
+    super.dispose();
   }
 
   String _formatDuration(Duration d) {
@@ -146,6 +168,64 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
     }
   }
 
+  Future<void> _openPaymentModal(BillModel billToUse) async {
+    final paid = await PaymentSelectionModal.show(
+      context,
+      orderId: _currentOrder.id,
+      billId: billToUse.id,
+      totalAmount: billToUse.grandTotal,
+      serviceCharge: billToUse.serviceCharge,
+      sparesTotal: billToUse.sparesTotal,
+      taxAmount: billToUse.taxAmount,
+      serviceType: _currentOrder.serviceType,
+      technicianName: _currentOrder.technicianName ?? 'Certified Technician',
+      onPaymentSuccess: () {
+        if (mounted) {
+          setState(() {
+            _currentOrder = _currentOrder.copyWith(
+              status: 'Paid',
+              paymentStatus: 'Paid',
+            );
+          });
+        }
+      },
+    );
+    if (paid == true && mounted) {
+      setState(() {
+        _currentOrder = _currentOrder.copyWith(
+          status: 'Paid',
+          paymentStatus: 'Paid',
+        );
+      });
+    }
+  }
+
+  BillModel _resolveBillToUse() {
+    final bills = ref.watch(billingControllerProvider);
+    final relatedBill = bills.cast<BillModel?>().firstWhere(
+      (b) => b?.orderId == _currentOrder.id || b?.id == _currentOrder.billId,
+      orElse: () => null,
+    );
+    return relatedBill ??
+        BillModel(
+          id: _currentOrder.billId ?? 'INV-${_currentOrder.id.replaceAll(RegExp(r'[^0-9]'), '')}',
+          orderId: _currentOrder.id,
+          customerId: _currentOrder.customerId,
+          customerName: _currentOrder.customerName,
+          customerAddress: _currentOrder.customerAddress,
+          serviceType: _currentOrder.serviceType,
+          serviceCharge: _currentOrder.serviceCharge > 0 ? _currentOrder.serviceCharge : 399.0,
+          spareParts: _currentOrder.spareParts,
+          discount: 0.0,
+          taxPercentage: 18.0,
+          paymentStatus: _currentOrder.isPaid ? 'Paid' : _currentOrder.paymentStatus,
+          paymentMethod: _currentOrder.paymentMethod,
+          transactionId: _currentOrder.transactionId,
+          invoiceDate: DateTime.now(),
+          paidAt: _currentOrder.isPaid ? DateTime.now() : null,
+        );
+  }
+
   @override
   Widget build(BuildContext context) {
     // Keep order synced with global state
@@ -158,12 +238,79 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
         _currentOrder.status == 'Approved' ||
         _currentOrder.status == 'Pending';
 
-    final isCompleted = _currentOrder.status == 'Completed' ||
-        _currentOrder.status == 'Paid' ||
-        _currentOrder.status == 'Closed';
+    final billToUse = _resolveBillToUse();
+    final status = _currentOrder.status.toLowerCase().trim();
+    final isCompleted = status.contains('completed') ||
+        status.contains('paid') ||
+        status.contains('closed') ||
+        status.contains('resolved');
+
+    final hasGeneratedBill = (_currentOrder.billId != null && _currentOrder.billId!.isNotEmpty) ||
+        billToUse.grandTotal > 0 && billToUse.id != 'INV-';
+    final isBillReady = isCompleted || hasGeneratedBill;
+
+    final isPaid = _currentOrder.isPaid ||
+        billToUse.paymentStatus.toLowerCase() == 'paid' ||
+        status.contains('paid');
 
     return Scaffold(
       backgroundColor: AppColors.background,
+      bottomNavigationBar: isBillReady && !isPaid
+          ? Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.08),
+                    blurRadius: 8,
+                    offset: const Offset(0, -2),
+                  ),
+                ],
+              ),
+              child: SafeArea(
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'Bill Total',
+                            style: TextStyle(fontSize: 10.5, color: AppColors.textSecondary, fontWeight: FontWeight.bold),
+                          ),
+                          Text(
+                            CurrencyFormatter.format(billToUse.grandTotal),
+                            style: AppTextStyles.h3.copyWith(color: AppColors.primary, fontWeight: FontWeight.w900),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      flex: 2,
+                      child: ElevatedButton.icon(
+                        icon: const Icon(Icons.flash_on_rounded, size: 18),
+                        label: const Text(
+                          'Pay Now (GPay / Cash)',
+                          style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
+                        ),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.success,
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(vertical: 13),
+                          elevation: 2,
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                        ),
+                        onPressed: () => _openPaymentModal(billToUse),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            )
+          : null,
       appBar: AppBar(
         title: Text('Order ${_currentOrder.id}'),
         actions: [
@@ -185,9 +332,12 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
           ),
         ],
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(AppDimensions.base),
-        child: Column(
+      body: RefreshIndicator(
+        onRefresh: _syncData,
+        child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.all(AppDimensions.base),
+          child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Header Card
@@ -254,6 +404,7 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
 
             // Doorstep Service Verification Code & Live Work Timer Card
             if ((_currentOrder.serviceOtp != null && _currentOrder.serviceOtp!.isNotEmpty) ||
+                _currentOrder.status.toLowerCase().contains('arrived') ||
                 _currentOrder.isServiceOtpVerified ||
                 _currentOrder.status == 'In Progress' ||
                 (_currentOrder.status == 'Completed' && _currentOrder.workStartedAt != null)) ...[
@@ -360,7 +511,8 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
           ],
         ),
       ),
-    );
+    ),
+  );
   }
 
   Widget _buildTimelineCard() {
@@ -375,7 +527,9 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
       },
       {
         'title': 'Technician Accepted & On The Way',
-        'desc': 'Specialist accepted complaint & heading to your place',
+        'desc': status.contains('on the way')
+            ? 'Technician ${_currentOrder.technicianName ?? "Specialist"} accepted request & is en route (📞 ${_currentOrder.technicianPhone ?? ""})'
+            : 'Specialist accepted complaint & heading to your place',
         'done': status.contains('on the way') || status.contains('arrived') || status.contains('in progress') || status.contains('completed') || status.contains('paid') || status.contains('closed'),
       },
       {
@@ -389,8 +543,10 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
         'done': status.contains('in progress') || status.contains('completed') || status.contains('paid') || status.contains('closed'),
       },
       {
-        'title': 'Work Completed & Auto Bill Ready',
-        'desc': 'Service finished & official PDF bill created in app',
+        'title': _currentOrder.isPaid ? 'Payment Settled & Service Closed ✅' : 'Work Completed & Pay Bill Ready',
+        'desc': _currentOrder.isPaid
+            ? 'Payment settled via ${_currentOrder.paymentMethod ?? "UPI / Cash"}. Receipt generated.'
+            : 'Service finished. Please settle bill via UPI or Cash.',
         'done': status.contains('completed') || status.contains('paid') || status.contains('closed'),
       },
     ];
@@ -596,6 +752,7 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
                   ],
                 ),
               ),
+              const SizedBox(width: 6),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
@@ -604,15 +761,18 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
                       : (isOtpExpired ? AppColors.error.withValues(alpha: 0.15) : AppColors.warningLight),
                   borderRadius: BorderRadius.circular(AppDimensions.radiusSm),
                 ),
-                child: Text(
-                  isVerified
-                      ? 'VERIFIED'
-                      : (isOtpExpired ? 'EXPIRED' : '⏱️ $remMins:$remSecs'),
-                  style: AppTextStyles.caption.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: isVerified
-                        ? AppColors.success
-                        : (isOtpExpired ? AppColors.error : AppColors.warning),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    isVerified
+                        ? 'VERIFIED'
+                        : (isOtpExpired ? 'EXPIRED' : '⏱️ $remMins:$remSecs'),
+                    style: AppTextStyles.caption.copyWith(
+                      fontWeight: FontWeight.bold,
+                      color: isVerified
+                          ? AppColors.success
+                          : (isOtpExpired ? AppColors.error : AppColors.warning),
+                    ),
                   ),
                 ),
               ),
@@ -624,7 +784,7 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
             const SizedBox(height: AppDimensions.md),
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
@@ -633,22 +793,32 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Row(
-                    children: [
-                      const Icon(Icons.timer_rounded, color: AppColors.success, size: 22),
-                      const SizedBox(width: 8),
-                      Text(
-                        isWorkRunning ? 'Live Work Duration' : 'Total Service Duration',
-                        style: AppTextStyles.subtitle2.copyWith(fontWeight: FontWeight.w600),
-                      ),
-                    ],
+                  Expanded(
+                    child: Row(
+                      children: [
+                        const Icon(Icons.timer_rounded, color: AppColors.success, size: 20),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            isWorkRunning ? 'Live Work Duration' : 'Total Service Duration',
+                            style: AppTextStyles.subtitle2.copyWith(fontWeight: FontWeight.w600),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                  Text(
-                    _formatDuration(workElapsed),
-                    style: AppTextStyles.h3.copyWith(
-                      color: AppColors.success,
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: 1.5,
+                  const SizedBox(width: 8),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      _formatDuration(workElapsed),
+                      style: AppTextStyles.h3.copyWith(
+                        color: AppColors.success,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: 1.2,
+                      ),
                     ),
                   ),
                 ],
@@ -726,7 +896,7 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
                               final res = await ref
                                   .read(orderControllerProvider.notifier)
                                   .resendServiceOtp(_currentOrder.id);
-                              if (!context.mounted) return;
+                              if (!mounted) return;
                               setState(() => _isResendingOtp = false);
                               if (res['success'] == true) {
                                 SnackbarHelper.showSuccess(
@@ -741,14 +911,68 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
                               }
                             },
                     )
-                  : Text(
-                      '🔒 Valid for 10 mins ($remMins:$remSecs left) — Tell this OTP to ${_currentOrder.technicianName ?? "technician"}',
-                      style: AppTextStyles.caption.copyWith(
-                        fontStyle: FontStyle.italic,
-                        color: AppColors.textSecondary,
-                      ),
-                      textAlign: TextAlign.center,
+                  : Column(
+                      children: [
+                        Text(
+                          '🔒 Valid for 10 mins ($remMins:$remSecs left) — Share with ${_currentOrder.technicianName ?? "technician"}',
+                          style: AppTextStyles.caption.copyWith(
+                            fontStyle: FontStyle.italic,
+                            color: AppColors.textSecondary,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                        const SizedBox(height: 8),
+                        ElevatedButton.icon(
+                          icon: const Icon(Icons.check_circle_outline, size: 16),
+                          label: const Text('Accept & Share OTP with Technician', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.success,
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                            elevation: 1,
+                          ),
+                          onPressed: () {
+                            Clipboard.setData(ClipboardData(text: otp));
+                            SnackbarHelper.showSuccess(
+                              context,
+                              '🔐 Doorstep OTP $otp copied! Tell this OTP to ${_currentOrder.technicianName ?? "technician"} to verify identity.',
+                            );
+                          },
+                        ),
+                      ],
                     ),
+            ),
+          ] else if (!isVerified && otp.isEmpty) ...[
+            const SizedBox(height: AppDimensions.md),
+            Center(
+              child: ElevatedButton.icon(
+                icon: _isResendingOtp
+                    ? const SizedBox(
+                        width: 14,
+                        height: 14,
+                        child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                      )
+                    : const Icon(Icons.vpn_key_rounded, size: 16),
+                label: Text(_isResendingOtp ? 'Creating OTP...' : 'Generate / Show 10-Min Doorstep OTP', style: const TextStyle(fontWeight: FontWeight.bold)),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primary,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                ),
+                onPressed: _isResendingOtp
+                    ? null
+                    : () async {
+                        setState(() => _isResendingOtp = true);
+                        final res = await ref.read(orderControllerProvider.notifier).resendServiceOtp(_currentOrder.id);
+                        if (!mounted) return;
+                        setState(() => _isResendingOtp = false);
+                        if (res['success'] == true) {
+                          SnackbarHelper.showSuccess(context, 'Doorstep OTP created!');
+                        } else {
+                          SnackbarHelper.showError(context, res['message']?.toString() ?? 'Could not create OTP.');
+                        }
+                      },
+              ),
             ),
           ],
         ],
@@ -798,13 +1022,18 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
   }
 
   Widget _buildBillingCard() {
+    final billToUse = _resolveBillToUse();
     final status = _currentOrder.status.toLowerCase().trim();
     final isCompleted = status.contains('completed') ||
         status.contains('paid') ||
         status.contains('closed') ||
         status.contains('resolved');
 
-    if (!isCompleted) {
+    final hasGeneratedBill = (_currentOrder.billId != null && _currentOrder.billId!.isNotEmpty) ||
+        (billToUse.grandTotal > 0 && billToUse.id != 'INV-');
+    final isBillReady = isCompleted || hasGeneratedBill;
+
+    if (!isBillReady) {
       return AppCard(
         padding: const EdgeInsets.all(AppDimensions.base),
         child: Column(
@@ -827,53 +1056,29 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
       );
     }
 
-    final bills = ref.watch(billingControllerProvider);
-    final relatedBill = bills.cast<BillModel?>().firstWhere(
-      (b) => b?.orderId == _currentOrder.id || b?.id == _currentOrder.billId,
-      orElse: () => null,
-    );
-
-    if (relatedBill == null) {
-      return AppCard(
-        padding: const EdgeInsets.all(AppDimensions.base),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                const Icon(Icons.check_circle_outline, color: AppColors.success, size: 20),
-                const SizedBox(width: 8),
-                Text('Service Completed - Finalizing Invoice', style: AppTextStyles.h4),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'Your service has been marked completed by the technician. Official invoice is synced to your account. Pull down to refresh.',
-              style: AppTextStyles.bodySmall.copyWith(color: AppColors.textSecondary),
-            ),
-          ],
-        ),
-      );
-    }
+    final isPaid = _currentOrder.isPaid ||
+        billToUse.paymentStatus.toLowerCase() == 'paid' ||
+        status.contains('paid');
 
     return AppCard(
       padding: const EdgeInsets.all(AppDimensions.base),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text('Service Charge', style: AppTextStyles.bodySmall),
-              Text(CurrencyFormatter.format(relatedBill.serviceCharge), style: AppTextStyles.bodySmall),
+              Text(CurrencyFormatter.format(billToUse.serviceCharge), style: AppTextStyles.bodySmall),
             ],
           ),
-          if (relatedBill.sparesTotal > 0) ...[
+          if (billToUse.sparesTotal > 0) ...[
             const SizedBox(height: 4),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text('Spare Parts', style: AppTextStyles.bodySmall),
-                Text(CurrencyFormatter.format(relatedBill.sparesTotal), style: AppTextStyles.bodySmall),
+                Text(CurrencyFormatter.format(billToUse.sparesTotal), style: AppTextStyles.bodySmall),
               ],
             ),
           ],
@@ -882,7 +1087,7 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text('GST (18%)', style: AppTextStyles.bodySmall),
-              Text(CurrencyFormatter.format(relatedBill.taxAmount), style: AppTextStyles.bodySmall),
+              Text(CurrencyFormatter.format(billToUse.taxAmount), style: AppTextStyles.bodySmall),
             ],
           ),
           const Divider(height: 16),
@@ -891,41 +1096,122 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
             children: [
               const Text('Total Amount', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
               Text(
-                CurrencyFormatter.format(relatedBill.grandTotal),
-                style: AppTextStyles.h3.copyWith(color: AppColors.primary),
+                CurrencyFormatter.format(billToUse.grandTotal),
+                style: AppTextStyles.h3.copyWith(
+                  color: isPaid ? AppColors.success : AppColors.primary,
+                  fontWeight: FontWeight.w900,
+                ),
               ),
             ],
           ),
           const SizedBox(height: AppDimensions.md),
-          Row(
-            children: [
-              Expanded(
-                child: OutlinedButton.icon(
-                  icon: const Icon(Icons.receipt, size: 16),
-                  label: const Text('View Full Receipt', style: TextStyle(fontSize: 12)),
-                  onPressed: () => Navigator.pushNamed(
-                    context,
-                    RouteNames.invoiceReceipt,
-                    arguments: relatedBill,
-                  ),
-                ),
+
+          // Paid banner or Pay Now action
+          if (isPaid) ...[
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              decoration: BoxDecoration(
+                color: AppColors.successLight,
+                borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
+                border: Border.all(color: AppColors.success.withValues(alpha: 0.5)),
               ),
-              if (relatedBill.paymentStatus.toLowerCase() == 'pending' || relatedBill.paymentStatus.toLowerCase() == 'unpaid') ...[
-                const SizedBox(width: AppDimensions.sm),
-                Expanded(
-                  child: ElevatedButton.icon(
-                    icon: const Icon(Icons.payment, size: 16),
-                    label: const Text('Pay Now', style: TextStyle(fontSize: 12)),
+              child: Row(
+                children: [
+                  const Icon(Icons.check_circle_rounded, color: AppColors.success, size: 22),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Payment Settled ✅',
+                          style: AppTextStyles.subtitle2.copyWith(
+                            color: AppColors.success,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        Text(
+                          'Paid via ${_currentOrder.paymentMethod ?? billToUse.paymentMethod ?? "UPI / Cash"}',
+                          style: AppTextStyles.caption.copyWith(color: AppColors.textSecondary),
+                        ),
+                      ],
+                    ),
+                  ),
+                  OutlinedButton.icon(
+                    icon: const Icon(Icons.receipt_long, size: 14),
+                    label: const Text('Receipt', style: TextStyle(fontSize: 11)),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppColors.success,
+                      side: const BorderSide(color: AppColors.success),
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      minimumSize: const Size(60, 30),
+                    ),
                     onPressed: () => Navigator.pushNamed(
                       context,
                       RouteNames.invoiceReceipt,
-                      arguments: relatedBill,
+                      arguments: billToUse,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ] else ...[
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton.icon(
+                    icon: const Icon(Icons.receipt, size: 16),
+                    label: const Text('View Bill', style: TextStyle(fontSize: 12)),
+                    style: OutlinedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                    ),
+                    onPressed: () => Navigator.pushNamed(
+                      context,
+                      RouteNames.invoiceReceipt,
+                      arguments: billToUse,
                     ),
                   ),
                 ),
+                const SizedBox(width: AppDimensions.sm),
+                Expanded(
+                  flex: 2,
+                  child: ElevatedButton.icon(
+                    icon: const Icon(Icons.flash_on_rounded, size: 18),
+                    label: const Text('Pay Now (UPI / Cash)', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.success,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      elevation: 1,
+                    ),
+                    onPressed: () => _openPaymentModal(billToUse),
+                  ),
+                ),
               ],
-            ],
-          ),
+            ),
+            const SizedBox(height: AppDimensions.sm),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+              decoration: BoxDecoration(
+                color: const Color(0xFFF0FDF4),
+                borderRadius: BorderRadius.circular(AppDimensions.radiusSm),
+                border: Border.all(color: const Color(0xFFBBF7D0)),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.flash_on_rounded, color: AppColors.success, size: 16),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      'Bill generated by technician/admin. Tap "Pay Now" to open Google Pay (MS Service Center), PhonePe, Paytm or pay cash at doorstep.',
+                      style: TextStyle(fontSize: 11, color: Colors.green.shade800, fontWeight: FontWeight.w500),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ],
       ),
     );

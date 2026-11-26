@@ -231,61 +231,76 @@ class _TechnicianAllocationScreenState extends ConsumerState<TechnicianAllocatio
                       children: [
                         Radio<String>(
                           value: tech.id,
+                          visualDensity: VisualDensity.compact,
                         ),
-                      CircleAvatar(
-                        radius: 20,
-                        backgroundColor: theme.colorScheme.primaryContainer,
-                        child: Text(
-                          tech.name.substring(0, 1),
-                          style: AppTextStyles.h4.copyWith(color: theme.colorScheme.primary),
-                        ),
-                      ),
-                      const SizedBox(width: AppDimensions.md),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(tech.name, style: AppTextStyles.h4),
-                            Text('${tech.role} • ${tech.experience}', style: AppTextStyles.caption),
-                            const SizedBox(height: 2),
-                            Text(
-                              'Specialties: ${tech.specialties.join(", ")}',
-                              style: AppTextStyles.caption.copyWith(color: theme.colorScheme.primary),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ],
-                        ),
-                      ),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                            decoration: BoxDecoration(
-                              color: tech.assignedServices == 0
-                                  ? AppColors.successLight
-                                  : AppColors.warningLight,
-                              borderRadius: BorderRadius.circular(4),
-                              border: Border.all(
-                                color: tech.assignedServices == 0
-                                    ? AppColors.success
-                                    : AppColors.warning,
-                              ),
-                            ),
-                            child: Text(
-                              tech.assignedServices == 0
-                                  ? 'FREE / AVAILABLE'
-                                  : 'BUSY (${tech.assignedServices} Active)',
-                              style: AppTextStyles.caption.copyWith(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 10,
-                                color: tech.assignedServices == 0
-                                    ? AppColors.success
-                                    : AppColors.warning,
-                              ),
-                            ),
+                        CircleAvatar(
+                          radius: 18,
+                          backgroundColor: theme.colorScheme.primaryContainer,
+                          child: Text(
+                            tech.name.substring(0, 1),
+                            style: AppTextStyles.h4.copyWith(color: theme.colorScheme.primary),
                           ),
+                        ),
+                        const SizedBox(width: AppDimensions.sm),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                tech.name,
+                                style: AppTextStyles.h4,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              Text(
+                                '${tech.role} • ${tech.experience}',
+                                style: AppTextStyles.caption,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                'Specialties: ${tech.specialties.join(", ")}',
+                                style: AppTextStyles.caption.copyWith(color: theme.colorScheme.primary),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                              decoration: BoxDecoration(
+                                color: tech.assignedServices == 0
+                                    ? AppColors.successLight
+                                    : AppColors.warningLight,
+                                borderRadius: BorderRadius.circular(4),
+                                border: Border.all(
+                                  color: tech.assignedServices == 0
+                                      ? AppColors.success
+                                      : AppColors.warning,
+                                ),
+                              ),
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(
+                                  tech.assignedServices == 0
+                                      ? 'FREE'
+                                      : '${tech.assignedServices} Active',
+                                  style: AppTextStyles.caption.copyWith(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 9.5,
+                                    color: tech.assignedServices == 0
+                                        ? AppColors.success
+                                        : AppColors.warning,
+                                  ),
+                                ),
+                              ),
+                            ),
                           const SizedBox(height: 4),
                           Row(
                             children: [

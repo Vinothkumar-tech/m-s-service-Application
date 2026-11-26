@@ -117,7 +117,7 @@ class _CustomerLoginScreenState extends ConsumerState<CustomerLoginScreen> {
       context: context,
       barrierDismissible: false,
       builder: (ctx) => StatefulBuilder(
-        builder: (context, setDlgState) => AlertDialog(
+        builder: (dialogCtx, setDlgState) => AlertDialog(
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppDimensions.radiusLg),
           ),
@@ -207,7 +207,7 @@ class _CustomerLoginScreenState extends ConsumerState<CustomerLoginScreen> {
                                   'identifier': identCtrl.text.trim(),
                                   'purpose': 'PASSWORD_RESET',
                                 });
-                                if (!context.mounted) return;
+                                if (!mounted) return;
                                 setDlgState(() {
                                   isLoading = false;
                                   statusMsg = res?['message']?.toString() ?? 'OTP resent to your email.';
@@ -422,7 +422,7 @@ class _CustomerLoginScreenState extends ConsumerState<CustomerLoginScreen> {
                             'newPassword': pwd,
                           });
                           if (res != null && res['status'] == 'success') {
-                            Navigator.pop(ctx);
+                            if (ctx.mounted) Navigator.pop(ctx);
                             final loginIdent = identCtrl.text.trim();
                             _loginMobileCtrl.text = loginIdent;
                             _loginPasswordCtrl.text = pwd;
@@ -432,10 +432,11 @@ class _CustomerLoginScreenState extends ConsumerState<CustomerLoginScreen> {
                                   loginIdent,
                                   pwd,
                                 );
-                            if (loginSuccess && mounted) {
+                            if (!mounted) return;
+                            if (loginSuccess) {
                               SnackbarHelper.showSuccess(context, 'Password updated & saved in database! Welcome back.');
                               Navigator.pushReplacementNamed(context, RouteNames.shell);
-                            } else if (mounted) {
+                            } else {
                               SnackbarHelper.showSuccess(context, 'Password stored in database! Tap Sign In to enter.');
                             }
                           } else {

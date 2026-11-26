@@ -259,6 +259,8 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
                       const Icon(Icons.qr_code_2_rounded, size: 100, color: AppColors.primary),
                       const SizedBox(height: 4),
                       Text('Scan with GPay / PhonePe / Paytm', style: AppTextStyles.caption.copyWith(fontWeight: FontWeight.bold)),
+                      const SizedBox(height: 2),
+                      const Text('MS Service Center • msservice@okaxis', style: TextStyle(fontSize: 10, color: AppColors.textSecondary, fontWeight: FontWeight.w600)),
                     ],
                   ),
                 ),
@@ -1123,13 +1125,18 @@ class _ServiceOtpDialogState extends ConsumerState<_ServiceOtpDialog> {
                     color: isExpired ? AppColors.error : AppColors.warning,
                   ),
                   const SizedBox(width: 6),
-                  Text(
-                    isExpired
-                        ? 'OTP Expired (10 mins over) — Tap Resend OTP'
-                        : 'OTP Valid For: $remMins:$remSecs remaining',
-                    style: AppTextStyles.caption.copyWith(
-                      fontWeight: FontWeight.bold,
-                      color: isExpired ? AppColors.error : AppColors.warning,
+                  Flexible(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        isExpired
+                            ? 'OTP Expired (10 mins over) — Tap Resend OTP'
+                            : 'OTP Valid For: $remMins:$remSecs remaining',
+                        style: AppTextStyles.caption.copyWith(
+                          fontWeight: FontWeight.bold,
+                          color: isExpired ? AppColors.error : AppColors.warning,
+                        ),
+                      ),
                     ),
                   ),
                 ],

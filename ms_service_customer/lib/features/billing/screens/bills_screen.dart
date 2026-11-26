@@ -11,6 +11,7 @@ import '../../../shared/widgets/app_empty_state.dart';
 import '../../../shared/widgets/status_chip.dart';
 import '../controllers/billing_controller.dart';
 import '../models/bill_model.dart';
+import '../widgets/payment_selection_modal.dart';
 
 class BillsScreen extends ConsumerStatefulWidget {
   const BillsScreen({super.key});
@@ -171,17 +172,35 @@ class _BillsScreenState extends ConsumerState<BillsScreen>
                     const Text('Due upon completion', style: TextStyle(fontSize: 11, color: AppColors.warning)),
                   ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: isPending ? AppColors.primary : AppColors.surfaceVariant,
+                      backgroundColor: isPending ? AppColors.success : AppColors.surfaceVariant,
                       foregroundColor: isPending ? Colors.white : AppColors.textPrimary,
                       elevation: 0,
                       minimumSize: const Size(90, 34),
                       padding: const EdgeInsets.symmetric(horizontal: 14),
                     ),
-                    onPressed: () => Navigator.pushNamed(
-                      context,
-                      RouteNames.invoiceReceipt,
-                      arguments: bill,
-                    ),
+                    onPressed: () {
+                      if (isPending) {
+                        PaymentSelectionModal.show(
+                          context,
+                          orderId: bill.orderId,
+                          billId: bill.id,
+                          totalAmount: bill.totalAmount,
+                          serviceCharge: bill.serviceCharge,
+                          sparesTotal: bill.sparesTotal,
+                          taxAmount: bill.taxAmount,
+                          serviceType: bill.serviceType,
+                          onPaymentSuccess: () {
+                            ref.read(billingControllerProvider.notifier).loadBills();
+                          },
+                        );
+                      } else {
+                        Navigator.pushNamed(
+                          context,
+                          RouteNames.invoiceReceipt,
+                          arguments: bill,
+                        );
+                      }
+                    },
                     child: Text(
                       isPending ? 'Pay Now' : 'Receipt',
                       style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),

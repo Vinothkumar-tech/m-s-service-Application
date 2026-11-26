@@ -296,8 +296,8 @@ class AdminDashboardScreen extends ConsumerWidget {
                   crossAxisSpacing: AppDimensions.sm + 2,
                   mainAxisSpacing: AppDimensions.sm + 2,
                   childAspectRatio: MediaQuery.sizeOf(context).width < 360
-                      ? 1.35
-                      : (MediaQuery.sizeOf(context).width < 400 ? 1.45 : 1.6),
+                      ? 1.15
+                      : (MediaQuery.sizeOf(context).width < 450 ? 1.25 : 1.45),
                   children: [
                     _buildKpiCard(
                       title: 'Customers',
@@ -653,7 +653,7 @@ class AdminDashboardScreen extends ConsumerWidget {
   }) {
     return AppCard(
       onTap: onTap,
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -683,11 +683,12 @@ class AdminDashboardScreen extends ConsumerWidget {
               ),
             ],
           ),
-          Text(
-            value,
-            style: AppTextStyles.kpiValue.copyWith(color: AppColors.textPrimary, fontSize: 20),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              value,
+              style: AppTextStyles.kpiValue.copyWith(color: AppColors.textPrimary, fontSize: 20),
+            ),
           ),
           Text(
             subtitle,

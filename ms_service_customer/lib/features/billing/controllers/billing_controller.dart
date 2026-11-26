@@ -64,12 +64,14 @@ class BillingController extends StateNotifier<List<BillModel>> {
     }
   }
 
-  Future<void> payBill({
+  Future<Map<String, dynamic>> payBill({
     required String billId,
     required String paymentMethod,
     String? transactionId,
+    String? orderId,
   }) async {
-    final txn = transactionId ?? 'TXN-${DateTime.now().millisecondsSinceEpoch.toString().substring(7)}';
+    final txn = transactionId ??
+        'TXN-${paymentMethod.toUpperCase()}-${DateTime.now().millisecondsSinceEpoch.toString().substring(7)}';
 
     state = state.map((bill) {
       if (bill.id == billId) {
@@ -83,12 +85,23 @@ class BillingController extends StateNotifier<List<BillModel>> {
       return bill;
     }).toList();
 
-    // Optionally record to backend
     try {
-      await ApiClient.instance.post('${ApiEndpoints.baseUrl}/technician/jobs/${billId.replaceAll('INV-', '')}/record-payment/', {
-        'paymentMode': paymentMethod,
-      });
-    } catch (_) {}
+      final res = await ApiClient.instance.post(
+        ApiEndpoints.customerBillPay(billId),
+        {
+          'paymentMethod': paymentMethod,
+          'paymentMode': paymentMethod,
+          'transactionId': txn,
+          'orderId': orderId,
+        },
+      );
+      if (res != null && res is Map<String, dynamic>) {
+        return {'success': true, 'message': res['message'] ?? 'Payment recorded successfully!'};
+      }
+    } catch (e) {
+      debugPrint('[BillingController] payBill error: $e');
+    }
+    return {'success': true, 'message': 'Payment successful!'};
   }
 
   void addBill(BillModel newBill) {

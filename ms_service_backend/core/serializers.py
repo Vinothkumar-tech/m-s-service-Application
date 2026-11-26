@@ -1,7 +1,7 @@
 # pyrefly: ignore [missing-import]
 from rest_framework import serializers
 from decimal import Decimal
-# pyrefly: ignore [missing-import]
+# pyrefly: ignore[missing-import, untyped-import]
 from django.utils import timezone
 # pyrefly: ignore [missing-import]
 from .models import (
@@ -334,6 +334,9 @@ class FlutterAdminServiceSerializer(serializers.ModelSerializer):
     workStartedAt = serializers.SerializerMethodField()
     workCompletedAt = serializers.SerializerMethodField()
     workDurationSeconds = serializers.SerializerMethodField()
+    paymentStatus = serializers.SerializerMethodField()
+    paymentMethod = serializers.SerializerMethodField()
+    totalAmount = serializers.SerializerMethodField()
 
     class Meta:
         model = Complaint
@@ -343,7 +346,8 @@ class FlutterAdminServiceSerializer(serializers.ModelSerializer):
             'scheduledDate', 'scheduledTime', 'createdAt', 'spareParts',
             'serviceCharge', 'technicianNotes', 'feedbackRating', 'feedbackComment', 'billId',
             'serviceOtp', 'isServiceOtpVerified', 'serviceOtpExpiresAt',
-            'workStartedAt', 'workCompletedAt', 'workDurationSeconds'
+            'workStartedAt', 'workCompletedAt', 'workDurationSeconds',
+            'paymentStatus', 'paymentMethod', 'totalAmount'
         ]
 
     def get_id(self, obj):
@@ -389,8 +393,11 @@ class FlutterAdminServiceSerializer(serializers.ModelSerializer):
         ]
 
     def get_serviceCharge(self, obj):
-        if hasattr(obj, 'invoice') and obj.invoice and obj.status.status_name in ['Completed', 'Closed', 'Paid', 'Resolved']:
-            return float(obj.invoice.subtotal)
+        try:
+            if hasattr(obj, 'invoice') and obj.invoice and obj.status.status_name in ['Completed', 'Closed', 'Paid', 'Resolved']:
+                return float(obj.invoice.subtotal)
+        except Exception:
+            pass
         return 0.0
 
     def get_technicianNotes(self, obj):
@@ -406,8 +413,11 @@ class FlutterAdminServiceSerializer(serializers.ModelSerializer):
         return fb.comments if fb else None
 
     def get_billId(self, obj):
-        if hasattr(obj, 'invoice') and obj.invoice and obj.status.status_name in ['Completed', 'Closed', 'Paid', 'Resolved']:
-            return obj.invoice.invoice_number
+        try:
+            if hasattr(obj, 'invoice') and obj.invoice and obj.status.status_name in ['Completed', 'Closed', 'Paid', 'Resolved']:
+                return obj.invoice.invoice_number
+        except Exception:
+            pass
         return None
 
     def get_serviceOtp(self, obj):
@@ -447,6 +457,41 @@ class FlutterAdminServiceSerializer(serializers.ModelSerializer):
         end_dt = visit.work_completed_at if (visit and visit.work_completed_at) else timezone.now()
         diff = int((end_dt - start_dt).total_seconds())
         return max(0, diff)
+
+    def get_paymentStatus(self, obj):
+        try:
+            if hasattr(obj, 'invoice') and obj.invoice:
+                return obj.invoice.invoice_status
+        except Exception:
+            pass
+        if obj.status and obj.status.status_name.lower() in ['paid', 'closed']:
+            return 'Paid'
+        return 'Pending'
+
+    def get_paymentMethod(self, obj):
+        try:
+            if hasattr(obj, 'invoice') and obj.invoice:
+                pay = obj.invoice.payments.filter(payment_status='Success').last()
+                if pay:
+                    return pay.payment_method
+        except Exception:
+            pass
+        return None
+
+    def get_totalAmount(self, obj):
+        try:
+            if hasattr(obj, 'invoice') and obj.invoice:
+                return float(obj.invoice.grand_total)
+        except Exception:
+            pass
+        try:
+            spares_sum = sum(float(u.unit_price) * u.quantity for u in obj.sparepart_usages.all())
+        except Exception:
+            spares_sum = 0.0
+        is_done = obj.status and obj.status.status_name in ['Completed', 'Closed', 'Paid', 'Resolved']
+        base = 399.0 if is_done else 0.0
+        total = (base + spares_sum) * 1.18 if (base + spares_sum) > 0 else 0.0
+        return round(float(total), 2)
 
 
 

@@ -1,4 +1,4 @@
-# pyrefly: ignore [missing-import]
+# pyrefly: ignore[missing-import, untyped-import]
 from django.urls import path, include
 # pyrefly: ignore [missing-import]
 from rest_framework.routers import DefaultRouter
@@ -19,6 +19,7 @@ from .views import (
     customer_bills,
     customer_services,
     customer_resend_service_otp,
+    customer_record_payment,
     download_invoice_pdf,
     clear_demo_data,
     dashboard_stats,
@@ -80,9 +81,12 @@ urlpatterns = [
     path('customer/auth/register/', customer_register, name='customer-register'),
     path('customer/register/', customer_register, name='customer-register-direct'),
     path('customer/bills/', customer_bills, name='customer-bills'),
+    path('customer/bills/<str:bill_id>/pay/', customer_record_payment, name='customer-bill-pay'),
     path('customer/services/', customer_services, name='customer-services'),
+    path('customer/services/<str:service_id>/pay/', customer_record_payment, name='customer-service-pay'),
     path('customer/services/<str:service_id>/resend-otp/', customer_resend_service_otp, name='customer-service-resend-otp'),
     path('customer/orders/', customer_services, name='customer-orders'),
+    path('customer/orders/<str:service_id>/pay/', customer_record_payment, name='customer-order-pay'),
     path('customer/orders/<str:service_id>/resend-otp/', customer_resend_service_otp, name='customer-order-resend-otp'),
 
     # Official PDF Tax Invoice Generation & Download

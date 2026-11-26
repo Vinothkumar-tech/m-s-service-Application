@@ -838,7 +838,10 @@ class _TechnicianBillDialogState extends ConsumerState<TechnicianBillDialog> {
                             Expanded(
                               child: ElevatedButton.icon(
                                 icon: const Icon(Icons.chat, color: Colors.white, size: 18),
-                                label: const Text('Send WhatsApp'),
+                                label: const FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text('Send WhatsApp'),
+                                ),
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: const Color(0xFF25D366),
                                   foregroundColor: Colors.white,
@@ -851,7 +854,10 @@ class _TechnicianBillDialogState extends ConsumerState<TechnicianBillDialog> {
                             Expanded(
                               child: ElevatedButton.icon(
                                 icon: const Icon(Icons.email_outlined, color: Colors.white, size: 18),
-                                label: const Text('Send Gmail PDF'),
+                                label: const FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text('Send Gmail PDF'),
+                                ),
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: const Color(0xFF0284C7),
                                   foregroundColor: Colors.white,
@@ -891,7 +897,10 @@ class _TechnicianBillDialogState extends ConsumerState<TechnicianBillDialog> {
                             Expanded(
                               child: OutlinedButton.icon(
                                 icon: const Icon(Icons.chat, color: Color(0xFF25D366), size: 18),
-                                label: const Text('Admin WhatsApp'),
+                                label: const FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text('Admin WhatsApp'),
+                                ),
                                 style: OutlinedButton.styleFrom(
                                   foregroundColor: const Color(0xFF25D366),
                                   side: const BorderSide(color: Color(0xFF25D366)),
@@ -904,7 +913,10 @@ class _TechnicianBillDialogState extends ConsumerState<TechnicianBillDialog> {
                             Expanded(
                               child: OutlinedButton.icon(
                                 icon: const Icon(Icons.mail_outline, color: Color(0xFF0284C7), size: 18),
-                                label: const Text('Admin Email'),
+                                label: const FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text('Admin Email'),
+                                ),
                                 style: OutlinedButton.styleFrom(
                                   foregroundColor: const Color(0xFF0284C7),
                                   side: const BorderSide(color: Color(0xFF0284C7)),

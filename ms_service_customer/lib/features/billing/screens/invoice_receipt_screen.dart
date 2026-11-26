@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../app/constants/app_constants.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_dimensions.dart';
 import '../../../app/theme/app_text_styles.dart';
@@ -13,6 +12,7 @@ import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/status_chip.dart';
 import '../controllers/billing_controller.dart';
 import '../models/bill_model.dart';
+import '../widgets/payment_selection_modal.dart';
 
 class InvoiceReceiptScreen extends ConsumerStatefulWidget {
   final BillModel bill;
@@ -32,150 +32,37 @@ class _InvoiceReceiptScreenState extends ConsumerState<InvoiceReceiptScreen> {
     _currentBill = widget.bill;
   }
 
-  void _showPaymentModal() {
-    String selectedMethod = 'UPI / Google Pay';
-
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(AppDimensions.radiusXl)),
-      ),
-      builder: (ctx) => StatefulBuilder(
-        builder: (context, setModalState) => Padding(
-          padding: const EdgeInsets.all(AppDimensions.xl),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Text('Select Payment Option', style: AppTextStyles.h3),
-                  IconButton(
-                    icon: const Icon(Icons.close),
-                    onPressed: () => Navigator.pop(ctx),
-                  ),
-                ],
-              ),
-              const SizedBox(height: AppDimensions.xs),
-              Text(
-                'Total Payable: ${CurrencyFormatter.format(_currentBill.totalAmount)}',
-                style: AppTextStyles.subtitle1.copyWith(
-                  color: AppColors.primary,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const SizedBox(height: AppDimensions.lg),
-
-              _buildPaymentOption(
-                title: 'Google Pay / PhonePe / UPI QR',
-                subtitle: 'Instant UPI settlement with zero extra fees',
-                icon: Icons.qr_code_scanner,
-                value: 'UPI / Google Pay',
-                groupValue: selectedMethod,
-                onTap: () => setModalState(() => selectedMethod = 'UPI / Google Pay'),
-              ),
-              const SizedBox(height: AppDimensions.sm),
-
-              _buildPaymentOption(
-                title: 'Credit or Debit Card',
-                subtitle: 'Visa, Mastercard, RuPay',
-                icon: Icons.credit_card,
-                value: 'Credit / Debit Card',
-                groupValue: selectedMethod,
-                onTap: () => setModalState(() => selectedMethod = 'Credit / Debit Card'),
-              ),
-              const SizedBox(height: AppDimensions.sm),
-
-              _buildPaymentOption(
-                title: 'Cash on Completion',
-                subtitle: 'Pay directly to technician after satisfaction',
-                icon: Icons.payments_outlined,
-                value: 'Cash on Completion',
-                groupValue: selectedMethod,
-                onTap: () => setModalState(() => selectedMethod = 'Cash on Completion'),
-              ),
-              const SizedBox(height: AppDimensions.xl),
-
-              AppButton(
-                label: 'Confirm Payment of ${CurrencyFormatter.format(_currentBill.totalAmount)}',
-                isFullWidth: true,
-                onPressed: () {
-                  final txn = 'TXN-${DateTime.now().millisecondsSinceEpoch.toString().substring(6)}';
-                  ref.read(billingControllerProvider.notifier).payBill(
-                        billId: _currentBill.id,
-                        paymentMethod: selectedMethod,
-                        transactionId: txn,
-                      );
-
-                  setState(() {
-                    _currentBill = _currentBill.copyWith(
-                      paymentStatus: 'Paid',
-                      paymentMethod: selectedMethod,
-                      transactionId: txn,
-                      paidAt: DateTime.now(),
-                    );
-                  });
-
-                  Navigator.pop(ctx);
-                  SnackbarHelper.showSuccess(
-                    context,
-                    'Payment successful! Invoice ${_currentBill.id} marked as Paid.',
-                  );
-                },
-              ),
-              const SizedBox(height: AppDimensions.md),
-            ],
-          ),
-        ),
-      ),
+  void _showPaymentModal() async {
+    final paid = await PaymentSelectionModal.show(
+      context,
+      orderId: _currentBill.orderId,
+      billId: _currentBill.id,
+      totalAmount: _currentBill.totalAmount,
+      serviceCharge: _currentBill.serviceCharge,
+      sparesTotal: _currentBill.sparesTotal,
+      taxAmount: _currentBill.taxAmount,
+      serviceType: _currentBill.serviceType,
+      technicianName: 'Certified Technician',
+      onPaymentSuccess: () {
+        if (mounted) {
+          setState(() {
+            _currentBill = _currentBill.copyWith(
+              paymentStatus: 'Paid',
+              paymentMethod: 'UPI / Digital',
+              paidAt: DateTime.now(),
+            );
+          });
+        }
+      },
     );
-  }
-
-  Widget _buildPaymentOption({
-    required String title,
-    required String subtitle,
-    required IconData icon,
-    required String value,
-    required String groupValue,
-    required VoidCallback onTap,
-  }) {
-    final isSelected = value == groupValue;
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
-      child: Container(
-        padding: const EdgeInsets.all(AppDimensions.md),
-        decoration: BoxDecoration(
-          color: isSelected ? AppColors.primaryContainer.withValues(alpha: 0.4) : Colors.white,
-          borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
-          border: Border.all(
-            color: isSelected ? AppColors.primary : AppColors.border,
-            width: isSelected ? 1.5 : 1,
-          ),
-        ),
-        child: Row(
-          children: [
-            Icon(icon, color: isSelected ? AppColors.primary : AppColors.textSecondary),
-            const SizedBox(width: AppDimensions.md),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(title, style: AppTextStyles.label.copyWith(fontWeight: FontWeight.bold)),
-                  Text(subtitle, style: AppTextStyles.caption.copyWith(fontSize: 10.5)),
-                ],
-              ),
-            ),
-            Icon(
-              isSelected ? Icons.radio_button_checked : Icons.radio_button_off,
-              color: isSelected ? AppColors.primary : AppColors.textMuted,
-            ),
-          ],
-        ),
-      ),
-    );
+    if (paid == true && mounted) {
+      setState(() {
+        _currentBill = _currentBill.copyWith(
+          paymentStatus: 'Paid',
+          paidAt: DateTime.now(),
+        );
+      });
+    }
   }
 
   void _downloadPdf() {
@@ -245,7 +132,7 @@ class _InvoiceReceiptScreenState extends ConsumerState<InvoiceReceiptScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            AppConstants.appName,
+                            'MS Service Center',
                             style: AppTextStyles.h2.copyWith(color: AppColors.primary),
                           ),
                           const Text(

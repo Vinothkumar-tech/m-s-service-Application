@@ -151,11 +151,11 @@ class CustomerHomeScreen extends ConsumerWidget {
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
                 itemCount: kServiceCatalog.length,
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: 2,
                   crossAxisSpacing: AppDimensions.md,
                   mainAxisSpacing: AppDimensions.md,
-                  childAspectRatio: 1.25,
+                  childAspectRatio: MediaQuery.sizeOf(context).width < 360 ? 1.15 : 1.2,
                 ),
                 itemBuilder: (context, index) {
                   final cat = kServiceCatalog[index];
@@ -377,21 +377,39 @@ class CustomerHomeScreen extends ConsumerWidget {
                   ],
                 ),
               ),
-              OutlinedButton.icon(
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: AppColors.primary,
-                  side: const BorderSide(color: AppColors.primary, width: 1.2),
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                  minimumSize: const Size(0, 32),
+              if ((order.billId != null && order.billId.isNotEmpty || order.status.toLowerCase().contains('completed')) && !order.isPaid)
+                ElevatedButton.icon(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.success,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    minimumSize: const Size(0, 32),
+                    elevation: 1,
+                  ),
+                  icon: const Icon(Icons.flash_on_rounded, size: 14),
+                  label: const Text('Pay Now', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                  onPressed: () => Navigator.pushNamed(
+                    context,
+                    RouteNames.orderTracking,
+                    arguments: order,
+                  ),
+                )
+              else
+                OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColors.primary,
+                    side: const BorderSide(color: AppColors.primary, width: 1.2),
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    minimumSize: const Size(0, 32),
+                  ),
+                  icon: const Icon(Icons.navigation, size: 14),
+                  label: const Text('Track', style: TextStyle(fontSize: 12)),
+                  onPressed: () => Navigator.pushNamed(
+                    context,
+                    RouteNames.orderTracking,
+                    arguments: order,
+                  ),
                 ),
-                icon: const Icon(Icons.navigation, size: 14),
-                label: const Text('Track', style: TextStyle(fontSize: 12)),
-                onPressed: () => Navigator.pushNamed(
-                  context,
-                  RouteNames.orderTracking,
-                  arguments: order,
-                ),
-              ),
             ],
           ),
         ],
@@ -448,7 +466,7 @@ class CustomerHomeScreen extends ConsumerWidget {
 
   Widget _buildCategoryCard(BuildContext context, ServiceCatalogItem cat) {
     return AppCard(
-      padding: const EdgeInsets.all(AppDimensions.md),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       onTap: () {
         onTabSwitch?.call(1); // Book Service tab
       },
@@ -460,12 +478,12 @@ class CustomerHomeScreen extends ConsumerWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Container(
-                padding: const EdgeInsets.all(8),
+                padding: const EdgeInsets.all(7),
                 decoration: BoxDecoration(
                   color: cat.themeColor.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
                 ),
-                child: Icon(cat.icon, color: cat.themeColor, size: 24),
+                child: Icon(cat.icon, color: cat.themeColor, size: 22),
               ),
               const Icon(Icons.arrow_forward_ios, size: 12, color: AppColors.textMuted),
             ],
@@ -477,17 +495,20 @@ class CustomerHomeScreen extends ConsumerWidget {
                 cat.title,
                 style: AppTextStyles.label.copyWith(
                   fontWeight: FontWeight.bold,
-                  fontSize: 13,
+                  fontSize: 12.5,
                 ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
               const SizedBox(height: 2),
-              Text(
-                'Starts at ${CurrencyFormatter.format(cat.startingPrice)}',
-                style: AppTextStyles.caption.copyWith(
-                  color: AppColors.primary,
-                  fontWeight: FontWeight.w600,
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  'Starts at ${CurrencyFormatter.format(cat.startingPrice)}',
+                  style: AppTextStyles.caption.copyWith(
+                    color: AppColors.primary,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ],
@@ -505,9 +526,10 @@ class CustomerHomeScreen extends ConsumerWidget {
     required VoidCallback onTap,
   }) {
     return AppCard(
-      padding: const EdgeInsets.symmetric(vertical: AppDimensions.md, horizontal: 8),
+      padding: const EdgeInsets.symmetric(vertical: AppDimensions.md, horizontal: 6),
       onTap: onTap,
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
           Container(
             padding: const EdgeInsets.all(8),
@@ -518,15 +540,23 @@ class CustomerHomeScreen extends ConsumerWidget {
             child: Icon(icon, color: color, size: 20),
           ),
           const SizedBox(height: 6),
-          Text(
-            title,
-            style: AppTextStyles.label.copyWith(fontSize: 12, fontWeight: FontWeight.bold),
-            textAlign: TextAlign.center,
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              title,
+              style: AppTextStyles.label.copyWith(fontSize: 12, fontWeight: FontWeight.bold),
+              textAlign: TextAlign.center,
+              maxLines: 1,
+            ),
           ),
-          Text(
-            subtitle,
-            style: AppTextStyles.caption.copyWith(fontSize: 10),
-            textAlign: TextAlign.center,
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              subtitle,
+              style: AppTextStyles.caption.copyWith(fontSize: 10),
+              textAlign: TextAlign.center,
+              maxLines: 1,
+            ),
           ),
         ],
       ),
@@ -535,16 +565,16 @@ class CustomerHomeScreen extends ConsumerWidget {
 
   Widget _buildTrustPillarsCard() {
     return AppCard(
-      padding: const EdgeInsets.all(AppDimensions.base),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: AppDimensions.base),
       color: AppColors.primaryContainer.withValues(alpha: 0.5),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: [
-          _buildPillarItem(Icons.verified, '90-Day', 'Warranty'),
+          Expanded(child: _buildPillarItem(Icons.verified, '90-Day', 'Warranty')),
           Container(height: 32, width: 1, color: AppColors.border),
-          _buildPillarItem(Icons.currency_rupee, 'Fixed', 'Transparent Rate'),
+          Expanded(child: _buildPillarItem(Icons.currency_rupee, 'Fixed Rate', 'Transparent')),
           Container(height: 32, width: 1, color: AppColors.border),
-          _buildPillarItem(Icons.engineering, '100% Certified', 'Technicians'),
+          Expanded(child: _buildPillarItem(Icons.engineering, '100% Certified', 'Technicians')),
         ],
       ),
     );
@@ -552,11 +582,18 @@ class CustomerHomeScreen extends ConsumerWidget {
 
   Widget _buildPillarItem(IconData icon, String line1, String line2) {
     return Column(
+      mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, color: AppColors.primary, size: 22),
+        Icon(icon, color: AppColors.primary, size: 20),
         const SizedBox(height: 4),
-        Text(line1, style: AppTextStyles.label.copyWith(fontSize: 11, fontWeight: FontWeight.bold)),
-        Text(line2, style: AppTextStyles.caption.copyWith(fontSize: 9.5)),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(line1, style: AppTextStyles.label.copyWith(fontSize: 11, fontWeight: FontWeight.bold)),
+        ),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(line2, style: AppTextStyles.caption.copyWith(fontSize: 9.5)),
+        ),
       ],
     );
   }

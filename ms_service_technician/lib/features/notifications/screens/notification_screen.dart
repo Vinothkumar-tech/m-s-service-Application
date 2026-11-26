@@ -152,7 +152,6 @@ class _TechnicianNotificationScreenState extends ConsumerState<TechnicianNotific
   @override
   Widget build(BuildContext context) {
     final notifs = ref.watch(notificationControllerProvider);
-    final allJobs = ref.watch(jobControllerProvider);
 
     final filtered = notifs.where((n) {
       if (_selectedCategory == 'All') return true;

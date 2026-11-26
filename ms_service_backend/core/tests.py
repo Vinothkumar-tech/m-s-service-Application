@@ -2,9 +2,13 @@
 from rest_framework.test import APITestCase
 # pyrefly: ignore [missing-import]
 from rest_framework import status
-# pyrefly: ignore[missing-import]
+# pyrefly: ignore[missing-import, untyped-import]
 from django.contrib.auth.hashers import make_password
-from core.models import Role, UserLogin, AdminBasicInfo, TechnicianBasicInfo
+from core.models import (
+    Role, UserLogin, AdminBasicInfo, TechnicianBasicInfo,
+    CustomerBasicInfo, ApplianceType, Brand, Appliance,
+    ComplaintCategory, ComplaintStatus, Complaint, Invoice
+)
 
 
 class MSBackendApiTests(APITestCase):
@@ -38,6 +42,35 @@ class MSBackendApiTests(APITestCase):
             technician_name='Suresh Kumar',
             email='suresh@msservice.in',
             mobile_number='9876543210'
+        )
+        cust_role = Role.objects.create(role_name='Customer', description='Customer Role')
+        cust_user = UserLogin.objects.create(
+            username='cust01',
+            password_hash=make_password('password123'),
+            role=cust_role,
+            is_active=True
+        )
+        customer = CustomerBasicInfo.objects.create(
+            user=cust_user,
+            customer_name='Ramesh Sharma',
+            email='ramesh@gmail.com',
+            mobile_number='9840112233'
+        )
+        app_type = ApplianceType.objects.create(type_name='Washing Machine')
+        brand = Brand.objects.create(brand_name='LG')
+        appliance = Appliance.objects.create(customer=customer, appliance_type=app_type, brand=brand)
+        category = ComplaintCategory.objects.create(category_name='Motor Issue')
+        open_status = ComplaintStatus.objects.create(status_name='Open')
+        ComplaintStatus.objects.create(status_name='Completed')
+        ComplaintStatus.objects.create(status_name='Paid')
+
+        cls.complaint = Complaint.objects.create(
+            customer=customer,
+            appliance=appliance,
+            category=category,
+            status=open_status,
+            complaint_title='LG Washing Machine Motor Issue',
+            complaint_description='Drum not rotating properly'
         )
 
     def test_health_check(self):
@@ -119,4 +152,28 @@ class MSBackendApiTests(APITestCase):
     def test_technician_salary(self):
         res = self.client.get('/api/technician/salary/')
         self.assertEqual(res.status_code, status.HTTP_200_OK)
+
+    def test_customer_services(self):
+        res = self.client.get('/api/customer/services/')
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+        self.assertGreaterEqual(len(res.data), 1)
+
+    def test_customer_bills(self):
+        res = self.client.get('/api/customer/bills/')
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+
+    def test_customer_resend_otp(self):
+        service_id = f"MS-{1000 + self.complaint.complaint_id}"
+        res = self.client.post(f'/api/customer/orders/{service_id}/resend-otp/')
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+        self.assertIn('serviceOtp', res.data)
+
+    def test_customer_record_payment(self):
+        service_id = f"MS-{1000 + self.complaint.complaint_id}"
+        res = self.client.post(f'/api/customer/orders/{service_id}/pay/', {
+            'paymentMethod': 'UPI',
+            'amount': 499.0
+        }, format='json')
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+        self.assertEqual(res.data.get('paymentStatus'), 'Paid')
 

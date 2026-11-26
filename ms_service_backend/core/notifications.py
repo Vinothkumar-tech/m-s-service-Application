@@ -609,10 +609,16 @@ def notify_customer_on_technician_accept(complaint, technician, action_type='On 
         )
 
     # 1. DB & FCM to Customer
+    target_user = None
     if cust and cust.user:
+        target_user = cust.user
+    elif cust:
+        target_user = UserLogin.objects.filter(username=cust.mobile_number).first() or UserLogin.objects.filter(role__role_name='Customer').first()
+
+    if target_user:
         try:
             notif_cust = Notification.objects.create(
-                user=cust.user,
+                user=target_user,
                 title=cust_title,
                 message=cust_msg,
                 notification_type='Service',
@@ -623,8 +629,8 @@ def notify_customer_on_technician_accept(complaint, technician, action_type='On 
             print(f"[DB Customer Tech Status notice]: {e}")
 
     cust_tokens = []
-    if cust and cust.user:
-        cust_tokens = list(FCMDeviceToken.objects.filter(user=cust.user, is_active=True).values_list('fcm_token', flat=True))
+    if target_user:
+        cust_tokens = list(FCMDeviceToken.objects.filter(user=target_user, is_active=True).values_list('fcm_token', flat=True))
     if not cust_tokens:
         cust_tokens = list(FCMDeviceToken.objects.filter(app_role__iexact='Customer', is_active=True).values_list('fcm_token', flat=True))
 
@@ -1037,4 +1043,122 @@ def notify_parties_on_complaint_closed(complaint):
                 'click_action': 'FLUTTER_NOTIFICATION_CLICK',
             }
         )
+
+
+# ==============================================================================
+# 7. CUSTOMER SETTLES BILL (UPI / CASH) -> NOTIFY ADMIN, TECH & CUSTOMER
+# ==============================================================================
+
+def notify_on_payment_received(invoice, payment_mode='UPI', amount=None):
+    """
+    Step 6: Customer pays for completed service via UPI or Cash.
+    Notifies:
+    -> Customer with receipt confirmation
+    -> Admin with real-time collection alert
+    -> Technician with payment settlement confirmation
+    """
+    if not invoice:
+        return
+
+    complaint = getattr(invoice, 'complaint', None)
+    cust = invoice.customer or (complaint.customer if complaint else None)
+    cust_name = cust.customer_name if cust else "Customer"
+    inv_no = invoice.invoice_number or f"INV-{invoice.pk}"
+    pay_amount = float(amount or invoice.grand_total)
+    cmp_id_str = f"#{complaint.complaint_id}" if complaint else inv_no
+
+    mode_label = "Cash (Handover to Tech)" if "cash" in payment_mode.lower() else "UPI / Online"
+
+    # --- A. NOTIFY CUSTOMER ---
+    if cust and cust.user:
+        cust_title = f"🎉 Payment Received: ₹{pay_amount:,.2f} ({mode_label})"
+        cust_msg = f"Thank you {cust_name}! Your payment of ₹{pay_amount:,.2f} via {mode_label} for Invoice #{inv_no} has been recorded successfully."
+        try:
+            notif_c = Notification.objects.create(
+                user=cust.user,
+                title=cust_title,
+                message=cust_msg,
+                notification_type='Billing',
+                is_read=False
+            )
+            NotificationLog.objects.create(notification=notif_c, delivery_method='APP', delivery_status='Sent')
+        except Exception as e:
+            print(f"[Notif Customer Pay Error]: {e}")
+
+        cust_tokens = list(FCMDeviceToken.objects.filter(user=cust.user, is_active=True).values_list('fcm_token', flat=True))
+        _send_fcm_push(
+            tokens=cust_tokens,
+            title=cust_title,
+            body=cust_msg,
+            data={
+                'notification_type': 'Billing',
+                'invoice_id': str(inv_no),
+                'status': 'Paid',
+                'route': '/bills',
+                'click_action': 'FLUTTER_NOTIFICATION_CLICK',
+            }
+        )
+
+    # --- B. NOTIFY ADMIN ---
+    admin_users = UserLogin.objects.filter(role__role_name__in=['Admin', 'SuperAdmin'], is_active=True)
+    admin_title = f"💰 Payment Collected: ₹{pay_amount:,.2f} ({mode_label})"
+    admin_msg = f"{cust_name} paid ₹{pay_amount:,.2f} via {mode_label} for {cmp_id_str} (Invoice #{inv_no})."
+    for adm in admin_users:
+        try:
+            notif_a = Notification.objects.create(
+                user=adm,
+                title=admin_title,
+                message=admin_msg,
+                notification_type='Billing',
+                is_read=False
+            )
+            NotificationLog.objects.create(notification=notif_a, delivery_method='APP', delivery_status='Sent')
+        except Exception:
+            pass
+
+    admin_tokens = list(FCMDeviceToken.objects.filter(app_role__iexact='Admin', is_active=True).values_list('fcm_token', flat=True))
+    _send_fcm_push(
+        tokens=admin_tokens,
+        title=admin_title,
+        body=admin_msg,
+        data={
+            'notification_type': 'Billing',
+            'invoice_id': str(inv_no),
+            'status': 'Paid',
+            'route': '/billing',
+            'click_action': 'FLUTTER_NOTIFICATION_CLICK',
+        }
+    )
+
+    # --- C. NOTIFY TECHNICIAN ---
+    assign = complaint.assignments.last() if complaint else None
+    tech = assign.technician if assign else None
+    if tech and tech.user:
+        tech_title = f"💵 Payment Settled: ₹{pay_amount:,.2f} ({mode_label})"
+        tech_msg = f"Customer {cust_name} confirmed payment of ₹{pay_amount:,.2f} via {mode_label} for {cmp_id_str}."
+        try:
+            notif_t = Notification.objects.create(
+                user=tech.user,
+                title=tech_title,
+                message=tech_msg,
+                notification_type='Billing',
+                is_read=False
+            )
+            NotificationLog.objects.create(notification=notif_t, delivery_method='APP', delivery_status='Sent')
+        except Exception:
+            pass
+        tech_tokens = list(FCMDeviceToken.objects.filter(user=tech.user, is_active=True).values_list('fcm_token', flat=True))
+        _send_fcm_push(
+            tokens=tech_tokens,
+            title=tech_title,
+            body=tech_msg,
+            data={
+                'notification_type': 'Billing',
+                'invoice_id': str(inv_no),
+                'status': 'Paid',
+                'route': '/jobs',
+                'click_action': 'FLUTTER_NOTIFICATION_CLICK',
+            }
+        )
+
 

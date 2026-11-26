@@ -263,7 +263,7 @@ class TechnicianDashboardScreen extends ConsumerWidget {
                   physics: const NeverScrollableScrollPhysics(),
                   crossAxisSpacing: AppDimensions.sm,
                   mainAxisSpacing: AppDimensions.sm,
-                  childAspectRatio: 1.6,
+                  childAspectRatio: MediaQuery.sizeOf(context).width < 360 ? 1.25 : 1.35,
                   children: [
                     _buildKpiCard(
                       title: 'Assigned Jobs',
@@ -335,11 +335,24 @@ class TechnicianDashboardScreen extends ConsumerWidget {
                           children: [
                             const Icon(Icons.person_outline, size: 16, color: AppColors.textSecondary),
                             const SizedBox(width: AppDimensions.xs),
-                            Text(activeJob.customerName, style: AppTextStyles.bodyMedium.copyWith(fontWeight: FontWeight.w600)),
-                            const Spacer(),
+                            Expanded(
+                              child: Text(
+                                activeJob.customerName,
+                                style: AppTextStyles.bodyMedium.copyWith(fontWeight: FontWeight.w600),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                            const SizedBox(width: AppDimensions.sm),
                             const Icon(Icons.schedule, size: 16, color: AppColors.textMuted),
                             const SizedBox(width: AppDimensions.xs),
-                            Text(activeJob.scheduledTime, style: AppTextStyles.caption.copyWith(fontWeight: FontWeight.bold)),
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                activeJob.scheduledTime,
+                                style: AppTextStyles.caption.copyWith(fontWeight: FontWeight.bold),
+                              ),
+                            ),
                           ],
                         ),
                         const SizedBox(height: 6),
@@ -501,7 +514,7 @@ class TechnicianDashboardScreen extends ConsumerWidget {
   }) {
     return AppCard(
       onTap: onTap,
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -531,13 +544,19 @@ class TechnicianDashboardScreen extends ConsumerWidget {
               ),
             ],
           ),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              value,
+              style: AppTextStyles.kpiValue.copyWith(fontSize: 20),
+            ),
+          ),
           Text(
-            value,
-            style: AppTextStyles.kpiValue.copyWith(fontSize: 20),
+            subtitle,
+            style: AppTextStyles.caption,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
-          Text(subtitle, style: AppTextStyles.caption),
         ],
       ),
     );

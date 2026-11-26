@@ -58,6 +58,9 @@ class OrderModel {
   final DateTime? workStartedAt;
   final DateTime? workCompletedAt;
   final int workDurationSeconds;
+  final String paymentStatus;
+  final String? paymentMethod;
+  final String? transactionId;
 
   const OrderModel({
     required this.id,
@@ -87,7 +90,13 @@ class OrderModel {
     this.workStartedAt,
     this.workCompletedAt,
     this.workDurationSeconds = 0,
+    this.paymentStatus = 'Pending',
+    this.paymentMethod,
+    this.transactionId,
   });
+
+  bool get isPaid =>
+      paymentStatus.toLowerCase() == 'paid' || status.toLowerCase() == 'paid';
 
   double get sparesTotal => spareParts.fold(0.0, (sum, item) => sum + item.totalPrice);
   double get subTotal => serviceCharge + sparesTotal;
@@ -142,6 +151,10 @@ class OrderModel {
           ? DateTime.tryParse((json['workCompletedAt'] ?? json['work_completed_at']).toString())?.toLocal()
           : null,
       workDurationSeconds: (json['workDurationSeconds'] as num?)?.toInt() ?? 0,
+      paymentStatus: json['paymentStatus']?.toString() ??
+          (json['status']?.toString().toLowerCase() == 'paid' ? 'Paid' : 'Pending'),
+      paymentMethod: json['paymentMethod']?.toString(),
+      transactionId: json['transactionId']?.toString(),
     );
   }
 
@@ -174,6 +187,9 @@ class OrderModel {
       'workStartedAt': workStartedAt?.toIso8601String(),
       'workCompletedAt': workCompletedAt?.toIso8601String(),
       'workDurationSeconds': workDurationSeconds,
+      'paymentStatus': paymentStatus,
+      'paymentMethod': paymentMethod,
+      'transactionId': transactionId,
     };
   }
 
@@ -205,6 +221,9 @@ class OrderModel {
     DateTime? workStartedAt,
     DateTime? workCompletedAt,
     int? workDurationSeconds,
+    String? paymentStatus,
+    String? paymentMethod,
+    String? transactionId,
   }) {
     return OrderModel(
       id: id ?? this.id,
@@ -234,6 +253,9 @@ class OrderModel {
       workStartedAt: workStartedAt ?? this.workStartedAt,
       workCompletedAt: workCompletedAt ?? this.workCompletedAt,
       workDurationSeconds: workDurationSeconds ?? this.workDurationSeconds,
+      paymentStatus: paymentStatus ?? this.paymentStatus,
+      paymentMethod: paymentMethod ?? this.paymentMethod,
+      transactionId: transactionId ?? this.transactionId,
     );
   }
 }

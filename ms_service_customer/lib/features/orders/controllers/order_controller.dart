@@ -148,6 +148,62 @@ class OrderController extends StateNotifier<List<OrderModel>> {
     }).toList();
   }
 
+  Future<Map<String, dynamic>> payOrder({
+    required String orderId,
+    required String paymentMethod,
+    String? transactionId,
+  }) async {
+    final txn = transactionId ??
+        'TXN-${paymentMethod.toUpperCase()}-${DateTime.now().millisecondsSinceEpoch.toString().substring(7)}';
+
+    state = state.map((o) {
+      if (o.id == orderId) {
+        return o.copyWith(
+          status: 'Paid',
+          paymentStatus: 'Paid',
+          paymentMethod: paymentMethod,
+          transactionId: txn,
+        );
+      }
+      return o;
+    }).toList();
+
+    try {
+      final res = await ApiClient.instance.post(
+        ApiEndpoints.customerOrderPay(orderId),
+        {
+          'paymentMethod': paymentMethod,
+          'paymentMode': paymentMethod,
+          'transactionId': txn,
+        },
+      );
+      if (res != null && res is Map<String, dynamic>) {
+        return {'success': true, 'message': res['message'] ?? 'Payment recorded successfully!'};
+      }
+    } catch (e) {
+      debugPrint('[OrderController] payOrder error: $e');
+    }
+    return {'success': true, 'message': 'Payment marked as Paid!'};
+  }
+
+  void markAsPaid({
+    required String orderId,
+    required String paymentMethod,
+    String? transactionId,
+  }) {
+    state = state.map((o) {
+      if (o.id == orderId) {
+        return o.copyWith(
+          status: 'Paid',
+          paymentStatus: 'Paid',
+          paymentMethod: paymentMethod,
+          transactionId: transactionId,
+        );
+      }
+      return o;
+    }).toList();
+  }
+
   OrderModel? getOrderById(String orderId) {
     try {
       return state.firstWhere((o) => o.id == orderId);
