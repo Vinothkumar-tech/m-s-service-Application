@@ -263,7 +263,9 @@ class TechnicianDashboardScreen extends ConsumerWidget {
                   physics: const NeverScrollableScrollPhysics(),
                   crossAxisSpacing: AppDimensions.sm,
                   mainAxisSpacing: AppDimensions.sm,
-                  childAspectRatio: MediaQuery.sizeOf(context).width < 360 ? 1.25 : 1.35,
+                  childAspectRatio: MediaQuery.sizeOf(context).width < 360
+                      ? 1.15
+                      : (MediaQuery.sizeOf(context).width < 400 ? 1.18 : 1.25),
                   children: [
                     _buildKpiCard(
                       title: 'Assigned Jobs',
@@ -478,12 +480,23 @@ class TechnicianDashboardScreen extends ConsumerWidget {
                                   children: [
                                     const Icon(Icons.access_time, size: 14, color: AppColors.textMuted),
                                     const SizedBox(width: 4),
-                                    Text(job.scheduledTime, style: AppTextStyles.caption),
-                                    const SizedBox(width: AppDimensions.md),
+                                    Flexible(
+                                      child: Text(
+                                        job.scheduledTime,
+                                        style: AppTextStyles.caption,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                    const SizedBox(width: AppDimensions.sm),
                                     const Icon(Icons.currency_rupee, size: 14, color: AppColors.textMuted),
-                                    Text(
-                                      CurrencyFormatter.format(job.totalAmount),
-                                      style: AppTextStyles.caption.copyWith(fontWeight: FontWeight.bold),
+                                    Flexible(
+                                      child: Text(
+                                        CurrencyFormatter.format(job.totalAmount),
+                                        style: AppTextStyles.caption.copyWith(fontWeight: FontWeight.bold),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
                                     ),
                                   ],
                                 ),
@@ -514,7 +527,7 @@ class TechnicianDashboardScreen extends ConsumerWidget {
   }) {
     return AppCard(
       onTap: onTap,
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -535,25 +548,28 @@ class TechnicianDashboardScreen extends ConsumerWidget {
               ),
               const SizedBox(width: 4),
               Container(
-                padding: const EdgeInsets.all(5),
+                padding: const EdgeInsets.all(4),
                 decoration: BoxDecoration(
                   color: color.withValues(alpha: 0.12),
                   shape: BoxShape.circle,
                 ),
-                child: Icon(icon, size: 16, color: color),
+                child: Icon(icon, size: 15, color: color),
               ),
             ],
           ),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              value,
-              style: AppTextStyles.kpiValue.copyWith(fontSize: 20),
+          Flexible(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(
+                value,
+                style: AppTextStyles.kpiValue.copyWith(fontSize: 19),
+              ),
             ),
           ),
           Text(
             subtitle,
-            style: AppTextStyles.caption,
+            style: AppTextStyles.caption.copyWith(fontSize: 11),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),

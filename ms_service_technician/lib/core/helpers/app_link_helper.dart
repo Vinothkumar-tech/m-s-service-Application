@@ -107,4 +107,157 @@ class AppLinkHelper {
       debugPrint('[AppLinkHelper] copyToClipboard error: $e');
     }
   }
+
+  /// Official Verified Banking & Payee Details for UPI Payments
+  static const String defaultPayeeName = 'MS Service Center';
+  static const String defaultPayeeUpiId = 'msservice@okaxis';
+
+  /// Standard Package Identifiers for direct UPI App launching on Android
+  static const String gpayPackage = 'com.google.android.apps.nbu.paisa.user';
+  static const String phonePePackage = 'com.phonepe.app';
+  static const String paytmPackage = 'net.one97.paytm';
+  static const String bhimPackage = 'in.org.npci.upiapp';
+  static const String credPackage = 'com.dreamplug.androidapp';
+
+  static const MethodChannel _upiChannel = MethodChannel('com.msservice.ms_service_technician/upi');
+
+  /// Checks if a given package is installed on the Android device
+  static Future<bool> isAppInstalled(String packageName) async {
+    try {
+      final res = await _upiChannel.invokeMethod<bool>('isAppInstalled', {'package': packageName});
+      return res ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Builds a 100% NPCI-compliant raw UPI URI string.
+  /// Retains literal '@' in pa and percent-encodes spaces as %20 for strict UPI app compatibility.
+  static String buildUpiUriString({
+    String payeeUpiId = defaultPayeeUpiId,
+    String payeeName = defaultPayeeName,
+    required double amount,
+    String transactionNote = 'Service Bill',
+  }) {
+    final cleanUpi = payeeUpiId.trim();
+    final amtStr = amount.toStringAsFixed(2);
+    final cleanNote = transactionNote.replaceAll(RegExp(r'[^a-zA-Z0-9 ]'), '').trim();
+    final note = cleanNote.isEmpty ? 'Service Bill' : (cleanNote.length > 30 ? cleanNote.substring(0, 30) : cleanNote);
+    final encName = Uri.encodeComponent(payeeName.trim());
+    final encNote = Uri.encodeComponent(note);
+
+    return 'upi://pay?pa=$cleanUpi&pn=$encName&am=$amtStr&cu=INR&tn=$encNote';
+  }
+
+  /// Generates clean, 100% NPCI-compliant UPI URI
+  static Uri buildUpiUri({
+    String payeeUpiId = defaultPayeeUpiId,
+    String payeeName = defaultPayeeName,
+    required double amount,
+    String transactionNote = 'Service Bill',
+  }) {
+    return Uri.parse(
+      buildUpiUriString(
+        payeeUpiId: payeeUpiId,
+        payeeName: payeeName,
+        amount: amount,
+        transactionNote: transactionNote,
+      ),
+    );
+  }
+
+  /// Launches a UPI payment intent.
+  /// If [packageName] is provided, attempts to open that specific app (Google Pay, PhonePe, Paytm).
+  /// Falls back to Android system chooser or url_launcher so payment never blocks.
+  static Future<bool> launchUpiPayment({
+    String payeeUpiId = defaultPayeeUpiId,
+    String payeeName = defaultPayeeName,
+    required double amount,
+    String transactionNote = 'Service Bill',
+    String? packageName,
+  }) async {
+    final uriString = buildUpiUriString(
+      payeeUpiId: payeeUpiId,
+      payeeName: payeeName,
+      amount: amount,
+      transactionNote: transactionNote,
+    );
+
+    debugPrint('[AppLinkHelper] Launching UPI payment -> Package: $packageName, URI: $uriString');
+
+    // 1. Try Native Android MethodChannel (Fast, 100% reliable, handles package targeting & chooser)
+    try {
+      final nativeResult = await _upiChannel.invokeMethod<bool>('launchUpi', {
+        'uri': uriString,
+        'package': packageName,
+      });
+      if (nativeResult == true) {
+        return true;
+      }
+    } catch (e) {
+      debugPrint('[AppLinkHelper] Native UPI method channel error: $e');
+    }
+
+    // 2. Fallback to Flutter url_launcher
+    try {
+      final uri = Uri.parse(uriString);
+      if (await canLaunchUrl(uri)) {
+        return await launchUrl(uri, mode: LaunchMode.externalNonBrowserApplication);
+      } else {
+        return await launchUrl(uri, mode: LaunchMode.externalApplication);
+      }
+    } catch (e) {
+      debugPrint('[AppLinkHelper] url_launcher fallback error: $e');
+    }
+
+    return false;
+  }
+
+  /// Launches Google Pay directly with pre-filled amount and banking name 'MS Service Center'
+  static Future<bool> launchGooglePay({
+    String payeeUpiId = defaultPayeeUpiId,
+    String payeeName = defaultPayeeName,
+    required double amount,
+    String transactionNote = 'Service Bill',
+  }) async {
+    return await launchUpiPayment(
+      payeeUpiId: payeeUpiId,
+      payeeName: payeeName,
+      amount: amount,
+      transactionNote: transactionNote,
+      packageName: gpayPackage,
+    );
+  }
+
+  /// Launches PhonePe directly with pre-filled amount and banking name 'MS Service Center'
+  static Future<bool> launchPhonePe({
+    String payeeUpiId = defaultPayeeUpiId,
+    String payeeName = defaultPayeeName,
+    required double amount,
+    String transactionNote = 'Service Bill',
+  }) async {
+    return await launchUpiPayment(
+      payeeUpiId: payeeUpiId,
+      payeeName: payeeName,
+      amount: amount,
+      transactionNote: transactionNote,
+      packageName: phonePePackage,
+    );
+  }
+
+  /// Launches Paytm directly with pre-filled amount and banking name 'MS Service Center'
+  static Future<bool> launchPaytm({
+    String payeeUpiId = defaultPayeeUpiId,
+    String payeeName = defaultPayeeName,
+    required double amount,
+    String transactionNote = 'Service Bill',
+  }) async {
+    return await launchUpiPayment(
+      payeeUpiId: payeeUpiId,
+      payeeName: payeeName,
+      amount: amount,
+      transactionNote: transactionNote,
+      packageName: paytmPackage,
+    );
+  }
 }

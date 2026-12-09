@@ -174,14 +174,22 @@ class _EditStockDialogState extends ConsumerState<EditStockDialog> {
                     const SizedBox(width: AppDimensions.sm),
                     Expanded(
                       child: DropdownButtonFormField<String>(
+                        isExpanded: true,
                         initialValue: _selectedCategory,
                         decoration: const InputDecoration(
                           labelText: 'Category',
                           border: OutlineInputBorder(),
-                          contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                          contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 14),
                         ),
                         items: _categories.map((c) {
-                          return DropdownMenuItem(value: c, child: Text(c, style: AppTextStyles.bodyMedium));
+                          return DropdownMenuItem(
+                            value: c,
+                            child: Text(
+                              c,
+                              style: AppTextStyles.bodyMedium,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          );
                         }).toList(),
                         onChanged: (val) {
                           if (val != null) setState(() => _selectedCategory = val);

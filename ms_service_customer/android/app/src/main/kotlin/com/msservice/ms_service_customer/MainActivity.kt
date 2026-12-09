@@ -30,14 +30,25 @@ class MainActivity : FlutterActivity() {
 
                         if (!packageName.isNullOrEmpty()) {
                             intent.setPackage(packageName)
-                            val packageManager = context.packageManager
-                            val resolvedActivities = packageManager.queryIntentActivities(intent, 0)
-                            if (resolvedActivities.isNotEmpty()) {
+                            try {
                                 startActivity(intent)
                                 result.success(true)
                                 return@setMethodCallHandler
-                            } else {
-                                // Specific app not installed; fallback to system chooser
+                            } catch (e: Exception) {
+                                // If PhonePe package fails with upi:// scheme, try phonepe:// deep link
+                                if (packageName == "com.phonepe.app") {
+                                    try {
+                                        val phonePeUriString = uriString.replace("upi://pay", "phonepe://pay")
+                                        val phonePeIntent = Intent(Intent.ACTION_VIEW, Uri.parse(phonePeUriString))
+                                        phonePeIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                        phonePeIntent.setPackage("com.phonepe.app")
+                                        startActivity(phonePeIntent)
+                                        result.success(true)
+                                        return@setMethodCallHandler
+                                    } catch (_: Exception) {}
+                                }
+
+                                // Specific app not installed or failed; fallback to system chooser
                                 val fallbackIntent = Intent(Intent.ACTION_VIEW, parsedUri)
                                 fallbackIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                                 val chooser = Intent.createChooser(fallbackIntent, "Pay via UPI (GPay / PhonePe / Paytm)")

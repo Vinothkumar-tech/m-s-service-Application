@@ -746,7 +746,15 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text('Technician Inspection Remarks', style: AppTextStyles.h4),
+                      Expanded(
+                        child: Text(
+                          'Technician Inspection Remarks',
+                          style: AppTextStyles.h4,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
                       TextButton.icon(
                         icon: const Icon(Icons.save_outlined, size: 16),
                         label: const Text('Save Notes'),
@@ -1013,6 +1021,8 @@ class _LiveWorkTimerCardState extends State<_LiveWorkTimerCard> {
                     fontWeight: FontWeight.bold,
                     color: isRunning ? AppColors.success : AppColors.primary,
                   ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
                 const SizedBox(height: 2),
                 Text(

@@ -196,7 +196,15 @@ class _ServiceDetailScreenState extends ConsumerState<ServiceDetailScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(current.serviceType, style: AppTextStyles.h3),
+                      Expanded(
+                        child: Text(
+                          current.serviceType,
+                          style: AppTextStyles.h3,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      const SizedBox(width: AppDimensions.sm),
                       StatusChip(status: current.status),
                     ],
                   ),

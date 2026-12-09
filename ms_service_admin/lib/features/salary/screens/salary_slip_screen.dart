@@ -56,13 +56,26 @@ class SalarySlipScreen extends ConsumerWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(AppConstants.companyName, style: AppTextStyles.h3.copyWith(color: theme.colorScheme.primary)),
-                          const Text('Technician Salary Slip / Payslip', style: AppTextStyles.caption),
-                        ],
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              AppConstants.companyName,
+                              style: AppTextStyles.h3.copyWith(color: theme.colorScheme.primary),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            const Text(
+                              'Technician Salary Slip / Payslip',
+                              style: AppTextStyles.caption,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
+                        ),
                       ),
+                      const SizedBox(width: AppDimensions.sm),
                       StatusChip(status: current.paymentStatus),
                     ],
                   ),
@@ -71,14 +84,22 @@ class SalarySlipScreen extends ConsumerWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text('Technician Name', style: AppTextStyles.caption),
-                          Text(current.technicianName, style: AppTextStyles.h4),
-                          Text('ID: ${current.technicianId}', style: AppTextStyles.caption),
-                        ],
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text('Technician Name', style: AppTextStyles.caption),
+                            Text(
+                              current.technicianName,
+                              style: AppTextStyles.h4,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            Text('ID: ${current.technicianId}', style: AppTextStyles.caption),
+                          ],
+                        ),
                       ),
+                      const SizedBox(width: AppDimensions.sm),
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [

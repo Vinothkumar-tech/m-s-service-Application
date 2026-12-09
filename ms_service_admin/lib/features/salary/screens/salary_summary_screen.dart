@@ -71,9 +71,13 @@ class _SalarySummaryScreenState extends ConsumerState<SalarySummaryScreen> {
                         children: [
                           const Text('Total Net Payroll', style: AppTextStyles.caption),
                           const SizedBox(height: 2),
-                          Text(
-                            CurrencyFormatter.format(totalPayout),
-                            style: AppTextStyles.h2.copyWith(color: theme.colorScheme.primary),
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              CurrencyFormatter.format(totalPayout),
+                              style: AppTextStyles.h2.copyWith(color: theme.colorScheme.primary),
+                            ),
                           ),
                         ],
                       ),

@@ -586,7 +586,7 @@ class _CustomerLoginScreenState extends ConsumerState<CustomerLoginScreen> {
                             onTap: () => setState(() => _isSignUp = false),
                             borderRadius: BorderRadius.circular(AppDimensions.radiusSm),
                             child: Container(
-                              padding: const EdgeInsets.symmetric(vertical: 10),
+                              padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
                               decoration: BoxDecoration(
                                 color: !_isSignUp ? Colors.white : Colors.transparent,
                                 borderRadius: BorderRadius.circular(AppDimensions.radiusSm),
@@ -600,12 +600,15 @@ class _CustomerLoginScreenState extends ConsumerState<CustomerLoginScreen> {
                                       ]
                                     : null,
                               ),
-                              child: Text(
-                                'Sign In',
-                                textAlign: TextAlign.center,
-                                style: AppTextStyles.subtitle2.copyWith(
-                                  fontWeight: !_isSignUp ? FontWeight.bold : FontWeight.normal,
-                                  color: !_isSignUp ? AppColors.primary : AppColors.textSecondary,
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(
+                                  'Sign In',
+                                  textAlign: TextAlign.center,
+                                  style: AppTextStyles.subtitle2.copyWith(
+                                    fontWeight: !_isSignUp ? FontWeight.bold : FontWeight.normal,
+                                    color: !_isSignUp ? AppColors.primary : AppColors.textSecondary,
+                                  ),
                                 ),
                               ),
                             ),
@@ -616,7 +619,7 @@ class _CustomerLoginScreenState extends ConsumerState<CustomerLoginScreen> {
                             onTap: () => setState(() => _isSignUp = true),
                             borderRadius: BorderRadius.circular(AppDimensions.radiusSm),
                             child: Container(
-                              padding: const EdgeInsets.symmetric(vertical: 10),
+                              padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
                               decoration: BoxDecoration(
                                 color: _isSignUp ? Colors.white : Colors.transparent,
                                 borderRadius: BorderRadius.circular(AppDimensions.radiusSm),
@@ -630,12 +633,15 @@ class _CustomerLoginScreenState extends ConsumerState<CustomerLoginScreen> {
                                       ]
                                     : null,
                               ),
-                              child: Text(
-                                'Register (New User)',
-                                textAlign: TextAlign.center,
-                                style: AppTextStyles.subtitle2.copyWith(
-                                  fontWeight: _isSignUp ? FontWeight.bold : FontWeight.normal,
-                                  color: _isSignUp ? AppColors.primary : AppColors.textSecondary,
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(
+                                  'Register (New User)',
+                                  textAlign: TextAlign.center,
+                                  style: AppTextStyles.subtitle2.copyWith(
+                                    fontWeight: _isSignUp ? FontWeight.bold : FontWeight.normal,
+                                    color: _isSignUp ? AppColors.primary : AppColors.textSecondary,
+                                  ),
                                 ),
                               ),
                             ),
@@ -696,12 +702,16 @@ class _CustomerLoginScreenState extends ConsumerState<CustomerLoginScreen> {
                                   child: TextButton(
                                     onPressed: _showForgotPasswordDialog,
                                     style: TextButton.styleFrom(padding: EdgeInsets.zero, minimumSize: Size.zero),
-                                    child: const Text(
-                                      'Forgot Password? (Reset with OTP)',
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w600,
-                                        color: AppColors.primary,
+                                    child: const FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      child: Text(
+                                        'Forgot Password? (Reset with OTP)',
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w600,
+                                          color: AppColors.primary,
+                                        ),
+                                        maxLines: 1,
                                       ),
                                     ),
                                   ),
@@ -803,12 +813,16 @@ class _CustomerLoginScreenState extends ConsumerState<CustomerLoginScreen> {
                                   child: TextButton(
                                     onPressed: _showForgotPasswordDialog,
                                     style: TextButton.styleFrom(padding: EdgeInsets.zero, minimumSize: Size.zero),
-                                    child: const Text(
-                                      'Forgot Password? (Reset with OTP)',
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w600,
-                                        color: AppColors.primary,
+                                    child: const FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      child: Text(
+                                        'Forgot Password? (Reset with OTP)',
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w600,
+                                          color: AppColors.primary,
+                                        ),
+                                        maxLines: 1,
                                       ),
                                     ),
                                   ),

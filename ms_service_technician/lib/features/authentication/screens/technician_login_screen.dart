@@ -533,29 +533,32 @@ class _TechnicianLoginScreenState extends ConsumerState<TechnicianLoginScreen> {
                             onTap: () => setState(() => _selectedTab = 0),
                             borderRadius: BorderRadius.circular(AppDimensions.radiusSm),
                             child: Container(
-                              padding: const EdgeInsets.symmetric(vertical: 8),
+                              padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
                               decoration: BoxDecoration(
                                 color: _selectedTab == 0 ? theme.colorScheme.primary : Colors.transparent,
                                 borderRadius: BorderRadius.circular(AppDimensions.radiusSm),
                               ),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(
-                                    Icons.login,
-                                    size: 16,
-                                    color: _selectedTab == 0 ? Colors.white : AppColors.textSecondary,
-                                  ),
-                                  const SizedBox(width: 6),
-                                  Text(
-                                    'Sign In',
-                                    style: TextStyle(
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(
+                                      Icons.login,
+                                      size: 16,
                                       color: _selectedTab == 0 ? Colors.white : AppColors.textSecondary,
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 13,
                                     ),
-                                  ),
-                                ],
+                                    const SizedBox(width: 6),
+                                    Text(
+                                      'Sign In',
+                                      style: TextStyle(
+                                        color: _selectedTab == 0 ? Colors.white : AppColors.textSecondary,
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 13,
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
                           ),
@@ -565,29 +568,32 @@ class _TechnicianLoginScreenState extends ConsumerState<TechnicianLoginScreen> {
                             onTap: () => setState(() => _selectedTab = 1),
                             borderRadius: BorderRadius.circular(AppDimensions.radiusSm),
                             child: Container(
-                              padding: const EdgeInsets.symmetric(vertical: 8),
+                              padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
                               decoration: BoxDecoration(
                                 color: _selectedTab == 1 ? theme.colorScheme.primary : Colors.transparent,
                                 borderRadius: BorderRadius.circular(AppDimensions.radiusSm),
                               ),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(
-                                    Icons.person_add_alt_1,
-                                    size: 16,
-                                    color: _selectedTab == 1 ? Colors.white : AppColors.textSecondary,
-                                  ),
-                                  const SizedBox(width: 6),
-                                  Text(
-                                    'Sign Up (New Tech)',
-                                    style: TextStyle(
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(
+                                      Icons.person_add_alt_1,
+                                      size: 16,
                                       color: _selectedTab == 1 ? Colors.white : AppColors.textSecondary,
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 13,
                                     ),
-                                  ),
-                                ],
+                                    const SizedBox(width: 6),
+                                    Text(
+                                      'Sign Up (New Tech)',
+                                      style: TextStyle(
+                                        color: _selectedTab == 1 ? Colors.white : AppColors.textSecondary,
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 13,
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
                           ),
@@ -702,29 +708,50 @@ class _TechnicianLoginScreenState extends ConsumerState<TechnicianLoginScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: [
-                  SizedBox(
-                    width: 24,
-                    height: 24,
-                    child: Checkbox(
-                      value: _rememberMe,
-                      onChanged: (v) => setState(() => _rememberMe = v ?? true),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
-                    ),
+              Flexible(
+                child: InkWell(
+                  onTap: () => setState(() => _rememberMe = !_rememberMe),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      SizedBox(
+                        width: 24,
+                        height: 24,
+                        child: Checkbox(
+                          value: _rememberMe,
+                          onChanged: (v) => setState(() => _rememberMe = v ?? true),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
+                        ),
+                      ),
+                      const SizedBox(width: AppDimensions.xs),
+                      Flexible(
+                        child: Text(
+                          'Remember Me',
+                          style: AppTextStyles.caption.copyWith(color: AppColors.textSecondary),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: AppDimensions.xs),
-                  Text('Remember Me', style: AppTextStyles.caption.copyWith(color: AppColors.textSecondary)),
-                ],
+                ),
               ),
-              TextButton(
-                onPressed: _showSetPasswordDialog,
-                style: TextButton.styleFrom(padding: EdgeInsets.zero, minimumSize: Size.zero),
-                child: Text(
-                  'Set / Reset Password?',
-                  style: AppTextStyles.caption.copyWith(
-                    color: theme.colorScheme.primary,
-                    fontWeight: FontWeight.w600,
+              const SizedBox(width: 8),
+              Flexible(
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton(
+                    onPressed: _showSetPasswordDialog,
+                    style: TextButton.styleFrom(padding: EdgeInsets.zero, minimumSize: Size.zero),
+                    child: Text(
+                      'Set / Reset Password?',
+                      style: AppTextStyles.caption.copyWith(
+                        color: theme.colorScheme.primary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
                 ),
               ),

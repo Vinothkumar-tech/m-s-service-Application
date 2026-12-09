@@ -431,11 +431,14 @@ class _ShareBillDialogState extends State<ShareBillDialog> {
               // 1. WhatsApp Button
               ElevatedButton.icon(
                 icon: const Icon(Icons.chat, color: Colors.white, size: 20),
-                label: Text('Share via WhatsApp (${b.customerMobile})'),
+                label: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text('Share via WhatsApp (${b.customerMobile})'),
+                ),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF25D366),
                   foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
                   ),
@@ -447,10 +450,13 @@ class _ShareBillDialogState extends State<ShareBillDialog> {
               // 1b. Email Button
               OutlinedButton.icon(
                 icon: const Icon(Icons.email, color: AppColors.primary, size: 20),
-                label: const Text('Send Bill Receipt via Email', style: TextStyle(color: AppColors.primary)),
+                label: const FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text('Send Bill Receipt via Email', style: TextStyle(color: AppColors.primary)),
+                ),
                 style: OutlinedButton.styleFrom(
                   side: const BorderSide(color: AppColors.primary),
-                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
                   ),
@@ -462,9 +468,12 @@ class _ShareBillDialogState extends State<ShareBillDialog> {
               // 2. Copy Receipt Button
               OutlinedButton.icon(
                 icon: const Icon(Icons.content_copy, size: 18),
-                label: const Text('Copy Complete Receipt to Clipboard'),
+                label: const FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text('Copy Complete Receipt to Clipboard'),
+                ),
                 style: OutlinedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
                   ),

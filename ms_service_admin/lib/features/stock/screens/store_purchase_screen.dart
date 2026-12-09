@@ -244,14 +244,17 @@ class _StorePurchaseScreenState extends ConsumerState<StorePurchaseScreen>
             ],
           ),
           const SizedBox(height: 4),
-          Text(
-            value,
-            style: AppTextStyles.h4.copyWith(
-              fontWeight: FontWeight.bold,
-              color: color,
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              value,
+              style: AppTextStyles.h4.copyWith(
+                fontWeight: FontWeight.bold,
+                color: color,
+              ),
+              maxLines: 1,
             ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
           ),
         ],
       ),

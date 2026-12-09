@@ -214,7 +214,15 @@ class _InvoiceReceiptScreenState extends ConsumerState<InvoiceReceiptScreen> {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text('${_currentBill.serviceType} (Labor & Diagnostic)', style: AppTextStyles.bodySmall),
+                        Expanded(
+                          child: Text(
+                            '${_currentBill.serviceType} (Labor & Diagnostic)',
+                            style: AppTextStyles.bodySmall,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
                         Text(CurrencyFormatter.format(_currentBill.serviceCharge), style: AppTextStyles.bodySmall),
                       ],
                     ),

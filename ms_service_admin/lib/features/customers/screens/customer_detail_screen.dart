@@ -140,7 +140,10 @@ class _CustomerDetailScreenState extends ConsumerState<CustomerDetailScreen>
                           Expanded(
                             child: ElevatedButton.icon(
                               icon: const Icon(Icons.phone, size: 16),
-                              label: const Text('Call Customer'),
+                              label: const FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text('Call Customer'),
+                              ),
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: AppColors.success,
                                 foregroundColor: Colors.white,
@@ -152,7 +155,10 @@ class _CustomerDetailScreenState extends ConsumerState<CustomerDetailScreen>
                           Expanded(
                             child: ElevatedButton.icon(
                               icon: const Icon(Icons.chat, size: 16),
-                              label: const Text('WhatsApp'),
+                              label: const FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text('WhatsApp'),
+                              ),
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: const Color(0xFF25D366),
                                 foregroundColor: Colors.white,

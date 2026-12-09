@@ -800,17 +800,18 @@ class _AddBillScreenState extends ConsumerState<AddBillScreen> {
                         const SizedBox(width: AppDimensions.md),
                         Expanded(
                           child: DropdownButtonFormField<double>(
+                            isExpanded: true,
                             initialValue: _taxPercentage,
                             decoration: const InputDecoration(
                               labelText: 'GST Tax Rate',
                               border: OutlineInputBorder(),
-                              contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                              contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 12),
                             ),
                             items: const [
-                              DropdownMenuItem(value: 0.0, child: Text('0% (No Tax)')),
-                              DropdownMenuItem(value: 5.0, child: Text('5% GST')),
-                              DropdownMenuItem(value: 12.0, child: Text('12% GST')),
-                              DropdownMenuItem(value: 18.0, child: Text('18% GST (Standard)')),
+                              DropdownMenuItem(value: 0.0, child: Text('0% (No Tax)', overflow: TextOverflow.ellipsis)),
+                              DropdownMenuItem(value: 5.0, child: Text('5% GST', overflow: TextOverflow.ellipsis)),
+                              DropdownMenuItem(value: 12.0, child: Text('12% GST', overflow: TextOverflow.ellipsis)),
+                              DropdownMenuItem(value: 18.0, child: Text('18% GST', overflow: TextOverflow.ellipsis)),
                             ],
                             onChanged: (val) {
                               if (val != null) setState(() => _taxPercentage = val);
@@ -825,14 +826,18 @@ class _AddBillScreenState extends ConsumerState<AddBillScreen> {
                         Expanded(
                           child: DropdownButtonFormField<String>(
                             key: ValueKey('status_$_paymentStatus'),
+                            isExpanded: true,
                             initialValue: _paymentStatuses.contains(_paymentStatus) ? _paymentStatus : 'Paid',
                             decoration: const InputDecoration(
                               labelText: 'Payment Status',
                               border: OutlineInputBorder(),
-                              contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                              contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 12),
                             ),
                             items: _paymentStatuses.map((s) {
-                              return DropdownMenuItem(value: s, child: Text(s));
+                              return DropdownMenuItem(
+                                value: s,
+                                child: Text(s, overflow: TextOverflow.ellipsis),
+                              );
                             }).toList(),
                             onChanged: (val) {
                               if (val != null) setState(() => _paymentStatus = val);
@@ -843,14 +848,18 @@ class _AddBillScreenState extends ConsumerState<AddBillScreen> {
                         Expanded(
                           child: DropdownButtonFormField<String>(
                             key: ValueKey('method_$_paymentMethod'),
+                            isExpanded: true,
                             initialValue: _paymentMethods.contains(_paymentMethod) ? _paymentMethod : 'UPI / QR Code',
                             decoration: const InputDecoration(
                               labelText: 'Payment Method',
                               border: OutlineInputBorder(),
-                              contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                              contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 12),
                             ),
                             items: _paymentMethods.map((m) {
-                              return DropdownMenuItem(value: m, child: Text(m));
+                              return DropdownMenuItem(
+                                value: m,
+                                child: Text(m, overflow: TextOverflow.ellipsis),
+                              );
                             }).toList(),
                             onChanged: (val) {
                               if (val != null) setState(() => _paymentMethod = val);

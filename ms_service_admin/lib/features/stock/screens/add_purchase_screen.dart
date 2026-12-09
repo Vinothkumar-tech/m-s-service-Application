@@ -189,6 +189,7 @@ class _AddPurchaseScreenState extends ConsumerState<AddPurchaseScreen> {
                     const SizedBox(height: AppDimensions.sm),
                     DropdownButtonFormField<SupplierModel>(
                       initialValue: _selectedSupplier,
+                      isExpanded: true,
                       decoration: const InputDecoration(
                         labelText: 'Select Supplier *',
                         border: OutlineInputBorder(),
@@ -197,7 +198,7 @@ class _AddPurchaseScreenState extends ConsumerState<AddPurchaseScreen> {
                       items: suppliers.map((s) {
                         return DropdownMenuItem(
                           value: s,
-                          child: Text('${s.supplierName} (${s.mobile})'),
+                          child: Text('${s.supplierName} (${s.mobile})', overflow: TextOverflow.ellipsis),
                         );
                       }).toList(),
                       onChanged: (val) => setState(() => _selectedSupplier = val),
@@ -320,7 +321,10 @@ class _AddPurchaseScreenState extends ConsumerState<AddPurchaseScreen> {
                             items: existingCatalog.map((stk) {
                               return DropdownMenuItem(
                                 value: stk,
-                                child: Text('${stk.partName} (Current: ${stk.quantity} in stock)'),
+                                child: Text(
+                                  '${stk.partName} (Current: ${stk.quantity} in stock)',
+                                  overflow: TextOverflow.ellipsis,
+                                ),
                               );
                             }).toList(),
                             onChanged: (val) {
@@ -386,11 +390,14 @@ class _AddPurchaseScreenState extends ConsumerState<AddPurchaseScreen> {
                                 children: [
                                   const Text('Line Total', style: AppTextStyles.caption),
                                   const SizedBox(height: 4),
-                                  Text(
-                                    CurrencyFormatter.format(item.lineTotal),
-                                    style: AppTextStyles.h4.copyWith(
-                                      color: AppColors.primary,
-                                      fontWeight: FontWeight.bold,
+                                  FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: Text(
+                                      CurrencyFormatter.format(item.lineTotal),
+                                      style: AppTextStyles.h4.copyWith(
+                                        color: AppColors.primary,
+                                        fontWeight: FontWeight.bold,
+                                      ),
                                     ),
                                   ),
                                 ],

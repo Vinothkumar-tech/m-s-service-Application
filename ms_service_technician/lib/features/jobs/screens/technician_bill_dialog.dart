@@ -467,15 +467,19 @@ class _TechnicianBillDialogState extends ConsumerState<TechnicianBillDialog> {
                                     ),
                                   ),
                                   const SizedBox(width: 8),
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                                    decoration: BoxDecoration(
-                                      color: AppColors.primary.withValues(alpha: 0.12),
-                                      borderRadius: BorderRadius.circular(4),
-                                    ),
-                                    child: Text(
-                                      widget.job.customerId.isNotEmpty ? widget.job.customerId : 'CUST-${widget.job.id.replaceAll(RegExp(r'\D'), '')}',
-                                      style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.primary),
+                                  Flexible(
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                      decoration: BoxDecoration(
+                                        color: AppColors.primary.withValues(alpha: 0.12),
+                                        borderRadius: BorderRadius.circular(4),
+                                      ),
+                                      child: Text(
+                                        widget.job.customerId.isNotEmpty ? widget.job.customerId : 'CUST-${widget.job.id.replaceAll(RegExp(r'\D'), '')}',
+                                        style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.primary),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
                                     ),
                                   ),
                                 ],
@@ -483,15 +487,24 @@ class _TechnicianBillDialogState extends ConsumerState<TechnicianBillDialog> {
                               const SizedBox(height: 4),
                               Row(
                                 children: [
-                                  InkWell(
-                                    onTap: () => AppLinkHelper.makePhoneCall(widget.job.customerPhone),
-                                    child: Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        const Icon(Icons.phone, size: 14, color: AppColors.primary),
-                                        const SizedBox(width: 4),
-                                        Text('Call ${widget.job.customerPhone}', style: AppTextStyles.caption.copyWith(color: AppColors.primary, fontWeight: FontWeight.bold)),
-                                      ],
+                                  Flexible(
+                                    child: InkWell(
+                                      onTap: () => AppLinkHelper.makePhoneCall(widget.job.customerPhone),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          const Icon(Icons.phone, size: 14, color: AppColors.primary),
+                                          const SizedBox(width: 4),
+                                          Flexible(
+                                            child: Text(
+                                              'Call ${widget.job.customerPhone}',
+                                              style: AppTextStyles.caption.copyWith(color: AppColors.primary, fontWeight: FontWeight.bold),
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
                                     ),
                                   ),
                                   const SizedBox(width: 8),
@@ -527,17 +540,17 @@ class _TechnicianBillDialogState extends ConsumerState<TechnicianBillDialog> {
                           children: [
                             Expanded(
                               child: AppTextField(
-                                label: 'Labour / Service Fee (₹)',
+                                label: 'Labour Fee (₹)',
                                 hint: '499',
                                 controller: _serviceChargeCtrl,
                                 keyboardType: TextInputType.number,
                                 onChanged: (_) => setState(() {}),
                               ),
                             ),
-                            const SizedBox(width: AppDimensions.base),
+                            const SizedBox(width: AppDimensions.sm),
                             Expanded(
                               child: AppTextField(
-                                label: 'Special Discount (₹)',
+                                label: 'Discount (₹)',
                                 hint: '0',
                                 controller: _discountCtrl,
                                 keyboardType: TextInputType.number,
@@ -554,7 +567,7 @@ class _TechnicianBillDialogState extends ConsumerState<TechnicianBillDialog> {
                           children: [
                             Expanded(
                               child: Text(
-                                'Spare Parts Attached (${_spareParts.length})',
+                                'Spare Parts (${_spareParts.length})',
                                 style: AppTextStyles.subtitle2.copyWith(fontWeight: FontWeight.bold),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
@@ -647,35 +660,55 @@ class _TechnicianBillDialogState extends ConsumerState<TechnicianBillDialog> {
                               child: DropdownButtonFormField<String>(
                                 key: ValueKey('status_$_paymentStatus'),
                                 initialValue: _paymentStatusOptions.contains(_paymentStatus) ? _paymentStatus : 'Pending',
+                                isExpanded: true,
                                 decoration: const InputDecoration(
                                   labelText: 'Payment Status',
                                   border: OutlineInputBorder(),
-                                  contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                                  contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                                 ),
                                 items: const [
-                                  DropdownMenuItem(value: 'Pending', child: Text('Pending / Unpaid')),
-                                  DropdownMenuItem(value: 'Paid', child: Text('Paid (Settled)')),
+                                  DropdownMenuItem(
+                                    value: 'Pending',
+                                    child: Text('Pending', overflow: TextOverflow.ellipsis),
+                                  ),
+                                  DropdownMenuItem(
+                                    value: 'Paid',
+                                    child: Text('Paid', overflow: TextOverflow.ellipsis),
+                                  ),
                                 ],
                                 onChanged: (val) {
                                   if (val != null) setState(() => _paymentStatus = val);
                                 },
                               ),
                             ),
-                            const SizedBox(width: AppDimensions.base),
+                            const SizedBox(width: AppDimensions.sm),
                             Expanded(
                               child: DropdownButtonFormField<String>(
                                 key: ValueKey('mode_$_paymentMode'),
                                 initialValue: _paymentModeOptions.contains(_paymentMode) ? _paymentMode : 'UPI / QR',
+                                isExpanded: true,
                                 decoration: const InputDecoration(
                                   labelText: 'Payment Mode',
                                   border: OutlineInputBorder(),
-                                  contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                                  contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                                 ),
                                 items: const [
-                                  DropdownMenuItem(value: 'UPI / QR', child: Text('UPI / QR')),
-                                  DropdownMenuItem(value: 'Cash', child: Text('Cash')),
-                                  DropdownMenuItem(value: 'Card', child: Text('Card')),
-                                  DropdownMenuItem(value: 'Net Banking', child: Text('Net Banking')),
+                                  DropdownMenuItem(
+                                    value: 'UPI / QR',
+                                    child: Text('UPI / QR', overflow: TextOverflow.ellipsis),
+                                  ),
+                                  DropdownMenuItem(
+                                    value: 'Cash',
+                                    child: Text('Cash', overflow: TextOverflow.ellipsis),
+                                  ),
+                                  DropdownMenuItem(
+                                    value: 'Card',
+                                    child: Text('Card', overflow: TextOverflow.ellipsis),
+                                  ),
+                                  DropdownMenuItem(
+                                    value: 'Net Banking',
+                                    child: Text('Net Bank', overflow: TextOverflow.ellipsis),
+                                  ),
                                 ],
                                 onChanged: (val) {
                                   if (val != null) setState(() => _paymentMode = val);

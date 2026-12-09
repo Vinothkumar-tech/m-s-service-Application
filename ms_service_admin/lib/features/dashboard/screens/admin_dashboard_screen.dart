@@ -296,8 +296,8 @@ class AdminDashboardScreen extends ConsumerWidget {
                   crossAxisSpacing: AppDimensions.sm + 2,
                   mainAxisSpacing: AppDimensions.sm + 2,
                   childAspectRatio: MediaQuery.sizeOf(context).width < 360
-                      ? 1.15
-                      : (MediaQuery.sizeOf(context).width < 450 ? 1.25 : 1.45),
+                      ? 1.05
+                      : (MediaQuery.sizeOf(context).width < 450 ? 1.15 : 1.35),
                   children: [
                     _buildKpiCard(
                       title: 'Customers',
@@ -420,9 +420,13 @@ class AdminDashboardScreen extends ConsumerWidget {
                               children: [
                                 const Text('Total Collected', style: AppTextStyles.caption),
                                 const SizedBox(height: 2),
-                                Text(
-                                  CurrencyFormatter.format(todayRevenue),
-                                  style: AppTextStyles.h2.copyWith(color: AppColors.success),
+                                FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  alignment: Alignment.centerLeft,
+                                  child: Text(
+                                    CurrencyFormatter.format(todayRevenue),
+                                    style: AppTextStyles.h2.copyWith(color: AppColors.success),
+                                  ),
                                 ),
                               ],
                             ),
@@ -435,9 +439,13 @@ class AdminDashboardScreen extends ConsumerWidget {
                               children: [
                                 const Text('Pending Dues', style: AppTextStyles.caption),
                                 const SizedBox(height: 2),
-                                Text(
-                                  CurrencyFormatter.format(pendingPayments),
-                                  style: AppTextStyles.h2.copyWith(color: AppColors.warning),
+                                FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  alignment: Alignment.centerLeft,
+                                  child: Text(
+                                    CurrencyFormatter.format(pendingPayments),
+                                    style: AppTextStyles.h2.copyWith(color: AppColors.warning),
+                                  ),
                                 ),
                               ],
                             ),

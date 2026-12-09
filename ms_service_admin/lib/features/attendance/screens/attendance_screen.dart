@@ -94,6 +94,7 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen>
                     Text('Technician', style: AppTextStyles.subtitle2),
                     const SizedBox(height: 4),
                     DropdownButtonFormField<String>(
+                      isExpanded: true,
                       initialValue: selectedTechId,
                       decoration: const InputDecoration(
                         border: OutlineInputBorder(),
@@ -102,7 +103,7 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen>
                       items: technicians.map((t) {
                         return DropdownMenuItem(
                           value: t.id,
-                          child: Text('${t.name} (${t.id})'),
+                          child: Text('${t.name} (${t.id})', overflow: TextOverflow.ellipsis),
                         );
                       }).toList(),
                       onChanged: (val) {
@@ -151,12 +152,13 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen>
                               Text('Status', style: AppTextStyles.subtitle2),
                               const SizedBox(height: 4),
                               DropdownButtonFormField<String>(
+                                isExpanded: true,
                                 initialValue: selectedStatus,
                                 decoration: const InputDecoration(
                                   border: OutlineInputBorder(),
-                                  contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                                  contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                                 ),
-                                items: statusOptions.map((s) => DropdownMenuItem(value: s, child: Text(s))).toList(),
+                                items: statusOptions.map((s) => DropdownMenuItem(value: s, child: Text(s, overflow: TextOverflow.ellipsis))).toList(),
                                 onChanged: (val) {
                                   if (val != null) setModalState(() => selectedStatus = val);
                                 },

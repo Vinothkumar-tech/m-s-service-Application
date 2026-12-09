@@ -163,13 +163,22 @@ class _BillsScreenState extends ConsumerState<BillsScreen>
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  if (bill.paymentMethod != null)
-                    Text(
-                      'Paid via ${bill.paymentMethod}',
-                      style: AppTextStyles.caption.copyWith(color: AppColors.textSecondary),
-                    )
-                  else
-                    const Text('Due upon completion', style: TextStyle(fontSize: 11, color: AppColors.warning)),
+                  Expanded(
+                    child: bill.paymentMethod != null
+                        ? Text(
+                            'Paid via ${bill.paymentMethod}',
+                            style: AppTextStyles.caption.copyWith(color: AppColors.textSecondary),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          )
+                        : const Text(
+                            'Due upon completion',
+                            style: TextStyle(fontSize: 11, color: AppColors.warning),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                  ),
+                  const SizedBox(width: 8),
                   ElevatedButton(
                     style: ElevatedButton.styleFrom(
                       backgroundColor: isPending ? AppColors.success : AppColors.surfaceVariant,

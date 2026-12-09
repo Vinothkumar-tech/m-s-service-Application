@@ -76,6 +76,7 @@ class _InvoicePreviewScreenState extends ConsumerState<InvoicePreviewScreen> {
               const SizedBox(height: AppDimensions.base),
               DropdownButtonFormField<String>(
                 key: ValueKey('verify_payment_$selectedMethod'),
+                isExpanded: true,
                 initialValue: ['UPI / QR Code', 'Cash', 'Debit/Credit Card', 'Net Banking'].contains(selectedMethod)
                     ? selectedMethod
                     : 'UPI / QR Code',

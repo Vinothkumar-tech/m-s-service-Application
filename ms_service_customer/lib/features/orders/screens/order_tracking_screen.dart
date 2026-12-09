@@ -924,7 +924,10 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
                         const SizedBox(height: 8),
                         ElevatedButton.icon(
                           icon: const Icon(Icons.check_circle_outline, size: 16),
-                          label: const Text('Accept & Share OTP with Technician', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                          label: const FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text('Accept & Share OTP with Technician', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                          ),
                           style: ElevatedButton.styleFrom(
                             backgroundColor: AppColors.success,
                             foregroundColor: Colors.white,
@@ -953,7 +956,10 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
                         child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                       )
                     : const Icon(Icons.vpn_key_rounded, size: 16),
-                label: Text(_isResendingOtp ? 'Creating OTP...' : 'Generate / Show 10-Min Doorstep OTP', style: const TextStyle(fontWeight: FontWeight.bold)),
+                label: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(_isResendingOtp ? 'Creating OTP...' : 'Generate / Show 10-Min Doorstep OTP', style: const TextStyle(fontWeight: FontWeight.bold)),
+                ),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primary,
                   foregroundColor: Colors.white,

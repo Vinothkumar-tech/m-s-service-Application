@@ -179,7 +179,7 @@ class _JobListScreenState extends ConsumerState<JobListScreen> {
                                     children: [
                                       const Icon(Icons.person_outline, size: 16, color: AppColors.textSecondary),
                                       const SizedBox(width: 4),
-                                      Flexible(
+                                      Expanded(
                                         child: Text(
                                           job.customerName,
                                           style: AppTextStyles.bodySmall,
@@ -191,16 +191,22 @@ class _JobListScreenState extends ConsumerState<JobListScreen> {
                                   ),
                                 ),
                                 const SizedBox(width: 8),
-                                Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    const Icon(Icons.schedule, size: 14, color: AppColors.textMuted),
-                                    const SizedBox(width: 4),
-                                    Text(
-                                      '${DateFormatter.formatShortDate(job.scheduledDate)}, ${job.scheduledTime}',
-                                      style: AppTextStyles.caption.copyWith(fontWeight: FontWeight.bold),
-                                    ),
-                                  ],
+                                Flexible(
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      const Icon(Icons.schedule, size: 14, color: AppColors.textMuted),
+                                      const SizedBox(width: 4),
+                                      Flexible(
+                                        child: Text(
+                                          '${DateFormatter.formatShortDate(job.scheduledDate)}, ${job.scheduledTime}',
+                                          style: AppTextStyles.caption.copyWith(fontWeight: FontWeight.bold),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                                 ),
                               ],
                             ),

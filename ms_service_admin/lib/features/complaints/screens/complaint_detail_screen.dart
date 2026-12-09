@@ -178,18 +178,23 @@ class _ComplaintDetailScreenState extends ConsumerState<ComplaintDetailScreen> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text('Assigned Technician', style: AppTextStyles.caption),
-                      Text(
-                        current.technicianName ?? 'Not Assigned',
-                        style: AppTextStyles.h4.copyWith(
-                          color: current.technicianName != null ? AppColors.textPrimary : AppColors.error,
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text('Assigned Technician', style: AppTextStyles.caption),
+                        Text(
+                          current.technicianName ?? 'Not Assigned',
+                          style: AppTextStyles.h4.copyWith(
+                            color: current.technicianName != null ? AppColors.textPrimary : AppColors.error,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
+                  const SizedBox(width: AppDimensions.sm),
                   TextButton.icon(
                     icon: const Icon(Icons.person_add_alt, size: 16),
                     label: Text(current.technicianName != null ? 'Reassign' : 'Assign Tech'),

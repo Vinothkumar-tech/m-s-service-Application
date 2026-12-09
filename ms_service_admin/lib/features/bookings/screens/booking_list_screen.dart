@@ -256,9 +256,13 @@ class _BookingListScreenState extends ConsumerState<BookingListScreen> {
                               children: [
                                 const Icon(Icons.event_outlined, size: 14, color: AppColors.textMuted),
                                 const SizedBox(width: 4),
-                                Text(
-                                  '${DateFormatter.formatDate(item.bookingDate)} at ${item.bookingTime}',
-                                  style: AppTextStyles.caption,
+                                Expanded(
+                                  child: Text(
+                                    '${DateFormatter.formatDate(item.bookingDate)} at ${item.bookingTime}',
+                                    style: AppTextStyles.caption,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
                                 ),
                               ],
                             ),
